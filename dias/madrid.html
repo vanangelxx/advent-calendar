@@ -4,34 +4,409 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Día 18 · Madrid primera visita</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="dias.css">
+
+  <style>
+    /* PÁGINA: el collage en el centro */
+    .day-frame.madrid {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      aspect-ratio: auto;
+      overflow: visible;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .madrid .template-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* RECUADRO: amarillo a la izquierda y verde a la derecha */
+    .collage {
+      display: flex;
+      width: min(100%, 1000px, max(560px, calc((100vh - 130px) * 4 / 3)));
+    }
+
+    .zona {
+      position: relative;
+      width: 50%;
+      aspect-ratio: 368 / 552;
+      overflow: hidden;
+    }
+
+    .zona-amarilla { background: #FCC101; }
+    .zona-verde    { background: #00913F; }
+
+    /* FOTOS */
+    .collage .pieza {
+      position: absolute;
+      box-sizing: border-box;
+      display: block;
+      min-width: 0;
+      min-height: 0;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .pieza.rosa,
+    .visor-foto.rosa { background: linear-gradient(160deg, #FEC9D3 30%, #F7B6C3); }
+
+    .pieza.azul { background: #0000FF; }
+
+    .collage .pieza.borde { border: 1px solid #000; }
+
+    .collage .pieza.con-foto,
+    .visor-foto.con-foto {
+      border: 0;
+      background: none;
+    }
+
+    .pieza img,
+    .visor-foto img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      margin: 0;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* Las rosas se pueden pulsar */
+    .collage button.pieza {
+      cursor: pointer;
+      transition: filter .2s ease;
+    }
+
+    .collage button.pieza:hover { filter: brightness(1.07) drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+
+    .collage button.pieza:focus-visible { outline: 3px dashed #000; outline-offset: 2px; }
+
+    /* VENTANA: foto grande y mensaje al lado */
+    .visor {
+      box-sizing: border-box;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 16px;
+      border: 0;
+      overflow: hidden auto;
+      background: rgba(24, 55, 46, .8);
+    }
+
+    .visor[open] { display: flex; }
+
+    .visor::backdrop { background: transparent; }
+
+    .visor-contenido {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin: auto;
+    }
+
+    .visor-foto {
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, .35);
+    }
+
+    .visor-foto.con-foto { box-shadow: none; }
+
+    .visor-mensaje {
+      box-sizing: border-box;
+      width: 300px;
+      margin: 0;
+      padding: 28px 24px;
+      border: 1px solid var(--gold, #C9A76B);
+      background: var(--paper, #F8F0E2);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 22px;
+      line-height: 1.45;
+      text-align: center;
+      white-space: pre-line;
+      color: var(--green, #18372E);
+    }
+
+    .visor-cerrar {
+      position: fixed;
+      top: 10px;
+      right: 14px;
+      z-index: 3;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--paper, #F8F0E2);
+      color: var(--burgundy, #762E36);
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* MÓVIL: zona amarilla y debajo la verde, sin espacios */
+    @media (max-width: 700px) {
+      .day-frame.madrid { padding: 12px 8px; }
+
+      .collage {
+        flex-direction: column;
+        width: 100%;
+        max-width: 460px;
+      }
+
+      .zona { width: 100%; }
+
+      .visor-contenido {
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .visor-mensaje {
+        width: min(100%, 340px);
+        padding: 20px 18px;
+        font-size: 20px;
+      }
+    }
+  </style>
 </head>
 <body class="day-body day-body--template">
-  <main class="day-frame day-template">
+  <main class="day-frame day-template madrid">
     <div class="template-content">
-      <header class="template-heading">
-        <p class="template-eyebrow">Día 18 · Adviento 2026</p>
-        <h1>Madrid primera visita</h1>
-        <p class="template-intro">Completa los detalles y recuerdos de esta visita.</p>
-      </header>
-      <div class="template-sections">
-        <section class="template-card">
-          <h2>Detalles del viaje</h2>
-          <p>Anota fechas, lugares o actividades.</p>
-          <textarea class="template-input template-input--large" aria-label="Detalles de la primera visita a Madrid"></textarea>
-        </section>
-        <section class="template-card">
-          <h2>Fotos y recuerdos</h2>
-          <p>Añade imágenes y pies de foto.</p>
-          <div class="template-photos">
-            <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 1"></textarea></figure>
-            <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 2"></textarea></figure>
-            <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 3"></textarea></figure>
+
+      <p class="template-eyebrow">Día 18 · Adviento 2026</p>
+
+      <div class="collage">
+
+        <!-- ZONA AMARILLA -->
+        <div class="zona zona-amarilla">
+          <button type="button" class="pieza rosa borde" data-foto="1" aria-label="Foto 1" style="left:2.54%; top:1.75%; width:75.72%; height:52.78%">
+            <img src="../imagenes/madrid-rosa-1.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </button>
+          <button type="button" class="pieza rosa borde" data-foto="2" aria-label="Foto 2" style="left:67.30%; top:6.40%; width:30.71%; height:42.63%">
+            <img src="../imagenes/madrid-rosa-2.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </button>
+          <button type="button" class="pieza rosa borde" data-foto="3" aria-label="Foto 3" style="left:14.83%; top:56.39%; width:60.46%; height:25.57%; transform:rotate(10.2deg)">
+            <img src="../imagenes/madrid-rosa-3.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </button>
+          <div class="pieza azul" style="left:5.31%; top:74.74%; width:12.80%; height:8.19%; transform:rotate(-11.4deg)">
+            <img src="../imagenes/madrid-azul-1.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
           </div>
-        </section>
+          <div class="pieza azul" style="left:5.92%; top:86.83%; width:17.78%; height:9.44%; transform:rotate(-2.9deg)">
+            <img src="../imagenes/madrid-azul-2.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul" style="left:25.04%; top:85.72%; width:12.46%; height:10.30%; transform:rotate(1.5deg)">
+            <img src="../imagenes/madrid-azul-3.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul" style="left:38.54%; top:87.11%; width:13.05%; height:9.36%; transform:rotate(-1.2deg)">
+            <img src="../imagenes/madrid-azul-4.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul" style="left:52.40%; top:87.09%; width:12.87%; height:9.03%; transform:rotate(9.7deg)">
+            <img src="../imagenes/madrid-azul-5.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul" style="left:66.71%; top:87.23%; width:11.78%; height:9.30%; transform:rotate(-0.4deg)">
+            <img src="../imagenes/madrid-azul-6.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul" style="left:79.80%; top:87.05%; width:13.91%; height:9.24%; transform:rotate(1.1deg)">
+            <img src="../imagenes/madrid-azul-7.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+        </div>
+
+        <!-- ZONA VERDE -->
+        <div class="zona zona-verde">
+          <div class="pieza azul" style="left:5.34%; top:12.64%; width:34.26%; height:31.30%; transform:rotate(-7.4deg)">
+            <img src="../imagenes/madrid-azul-8.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <button type="button" class="pieza rosa borde" data-foto="4" aria-label="Foto 4" style="left:28.71%; top:5.43%; width:47.37%; height:42.09%">
+            <img src="../imagenes/madrid-rosa-4.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </button>
+          <div class="pieza azul" style="left:71.29%; top:33.21%; width:19.47%; height:19.81%">
+            <img src="../imagenes/madrid-azul-11.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul" style="left:21.73%; top:1.26%; width:17.04%; height:10.25%; transform:rotate(14.6deg)">
+            <img src="../imagenes/madrid-azul-9.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul" style="left:63.41%; top:2.01%; width:20.33%; height:14.70%; transform:rotate(20.3deg)">
+            <img src="../imagenes/madrid-azul-10.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <button type="button" class="pieza rosa borde" data-foto="5" aria-label="Foto 5" style="left:34.85%; top:48.40%; width:57.28%; height:27.08%; transform:rotate(14.2deg)">
+            <img src="../imagenes/madrid-rosa-5.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </button>
+          <div class="pieza azul borde" style="left:18.25%; top:61.02%; width:19.12%; height:12.75%; transform:rotate(-12.6deg)">
+            <img src="../imagenes/madrid-azul-14.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul borde" style="left:4.07%; top:51.63%; width:30.18%; height:13.55%; transform:rotate(12.7deg)">
+            <img src="../imagenes/madrid-azul-12.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul borde" style="left:7.70%; top:61.41%; width:19.75%; height:5.25%">
+            <img src="../imagenes/madrid-azul-13.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul" style="left:69.71%; top:68.67%; width:25.43%; height:8.59%; transform:rotate(6.4deg)">
+            <img src="../imagenes/madrid-azul-15.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul borde" style="left:24.38%; top:74.80%; width:9.48%; height:6.81%; transform:rotate(-6.6deg)">
+            <img src="../imagenes/madrid-azul-16.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <div class="pieza azul borde" style="left:5.32%; top:81.11%; width:37.36%; height:13.33%; transform:rotate(-9.3deg)">
+            <img src="../imagenes/madrid-azul-17.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+          <button type="button" class="pieza rosa borde" data-foto="6" aria-label="Foto 6" style="left:31.44%; top:78.29%; width:60.21%; height:13.59%; transform:rotate(6.0deg)">
+            <img src="../imagenes/madrid-rosa-6.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </button>
+          <div class="pieza azul" style="left:73.28%; top:88.71%; width:23.91%; height:8.21%">
+            <img src="../imagenes/madrid-azul-18.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
+          </div>
+        </div>
+
       </div>
     </div>
   </main>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <!-- VENTANA AL PULSAR UNA FOTO ROSA -->
+  <dialog class="visor" id="visor">
+    <button type="button" class="visor-cerrar" id="cerrar" aria-label="Cerrar">×</button>
+    <div class="visor-contenido" id="contenido">
+      <div class="visor-foto" id="foto-grande"></div>
+      <p class="visor-mensaje" id="mensaje"></p>
+    </div>
+  </dialog>
+
+  <script>
+    /* TUS MENSAJES: uno por cada foto rosa */
+    const mensajes = {
+      1: "Escribe aquí el mensaje de la foto 1.",
+      2: "Escribe aquí el mensaje de la foto 2.",
+      3: "Escribe aquí el mensaje de la foto 3.",
+      4: "Escribe aquí el mensaje de la foto 4.",
+      5: "Escribe aquí el mensaje de la foto 5.",
+      6: "Escribe aquí el mensaje de la foto 6."
+    };
+
+    const visor = document.getElementById("visor");
+    const contenido = document.getElementById("contenido");
+    const grande = document.getElementById("foto-grande");
+    const mensaje = document.getElementById("mensaje");
+    let origen = null;     // foto que se ha pulsado
+    let cerrando = false;
+
+    /* Tamaño de la foto grande, con la misma proporción que la pequeña */
+    function ajustar() {
+      if (!origen) return;
+      const proporcion = origen.offsetWidth / origen.offsetHeight;
+      const movil = window.innerWidth <= 700;
+      const anchoMax = movil ? window.innerWidth * 0.86 : Math.min(window.innerWidth - 390, 640);
+      const altoMax = window.innerHeight * (movil ? 0.58 : 0.8);
+      const ancho = Math.min(anchoMax, altoMax * proporcion);
+      grande.style.width = ancho + "px";
+      grande.style.height = ancho / proporcion + "px";
+    }
+
+    /* Dónde está la foto pequeña respecto a la grande */
+    function posicionInicial(giroExtra = 0) {
+      const a = origen.getBoundingClientRect();
+      const b = grande.getBoundingClientRect();
+      const x = (a.left + a.width / 2) - (b.left + b.width / 2);
+      const y = (a.top + a.height / 2) - (b.top + b.height / 2);
+      const escala = origen.offsetWidth / b.width;
+      const giro = (parseFloat(origen.style.transform.replace("rotate(", "")) || 0) + giroExtra;
+      return `translate(${x}px, ${y}px) rotate(${giro}deg) scale(${escala})`;
+    }
+
+    function abrir(pieza) {
+      origen = pieza;
+      cerrando = false;
+
+      grande.className = "visor-foto rosa" + (pieza.classList.contains("con-foto") ? " con-foto" : "");
+      grande.replaceChildren(...[...pieza.children].map(hijo => hijo.cloneNode()));
+      mensaje.textContent = mensajes[pieza.dataset.foto];
+
+      visor.showModal();
+      visor.scrollTop = 0;
+      ajustar();
+
+      /* Primero se mueve y después se agranda */
+      grande.animate([
+        { transform: posicionInicial(),   offset: 0 },
+        { transform: posicionInicial(-9), offset: 0.15 },
+        { transform: posicionInicial(9),  offset: 0.3 },
+        { transform: posicionInicial(-4), offset: 0.4 },
+        { transform: "none",              offset: 1 }
+      ], { duration: 1000, easing: "ease-in-out" });
+
+      pieza.style.visibility = "hidden";
+
+      visor.animate([{ backgroundColor: "transparent" }, { backgroundColor: "rgba(24, 55, 46, .8)" }], { duration: 500 });
+      mensaje.animate(
+        [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+        { duration: 400, delay: 800, fill: "backwards" }
+      );
+    }
+
+    /* Vuelve a su sitio */
+    async function cerrar() {
+      if (!origen || cerrando) return;
+      cerrando = true;
+
+      grande.getAnimations().forEach(animacion => animacion.cancel());
+      const vuelta = grande.animate(
+        [{ transform: "none" }, { transform: posicionInicial() }],
+        { duration: 450, easing: "ease-in-out", fill: "forwards" }
+      );
+      const fundido = mensaje.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
+
+      await vuelta.finished;
+      origen.style.visibility = "";
+      visor.close();
+      vuelta.cancel();
+      fundido.cancel();
+      origen = null;
+    }
+
+    document.querySelectorAll("button.pieza").forEach(pieza => {
+      pieza.addEventListener("click", () => abrir(pieza));
+    });
+
+    document.getElementById("cerrar").addEventListener("click", cerrar);
+
+    /* Cerrar al pulsar fuera o con la tecla Escape */
+    visor.addEventListener("click", event => {
+      if (event.target === visor || event.target === contenido) cerrar();
+    });
+
+    visor.addEventListener("cancel", event => {
+      event.preventDefault();
+      cerrar();
+    });
+
+    window.addEventListener("resize", ajustar);
+  </script>
 </body>
 </html>
