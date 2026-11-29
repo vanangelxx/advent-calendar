@@ -268,7 +268,7 @@
           <div class="pieza azul" style="left:69.71%; top:68.67%; width:25.43%; height:8.59%; transform:rotate(6.4deg)">
             <img src="../imagenes/madrid-azul-15.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
           </div>
-          <div class="pieza azul borde" style="left:25.37%; top:74.42%; width:18.27%; height:18.53%; transform:rotate(-6.6deg)">
+          <div class="pieza azul borde" style="left:24.63%; top:74.79%; width:9.48%; height:9.61%; transform:rotate(-6.6deg)">
             <img src="../imagenes/madrid-azul-16.png" alt="" onload="this.parentNode.classList.add('con-foto')" onerror="this.remove()">
           </div>
           <div class="pieza azul borde" style="left:5.32%; top:81.11%; width:37.36%; height:13.33%; transform:rotate(-9.3deg)">
@@ -302,7 +302,7 @@
     const mensajes = {
       1: "Escribe aquí el mensaje de la foto 1.",
       2: "Escribe aquí el mensaje de la foto 2.",
-      3: "Escribe aquí el mensaje de la foto 3.",
+      3: "",   // sin texto: la foto solo se hace grande
       4: "Escribe aquí el mensaje de la foto 4.",
       5: "Escribe aquí el mensaje de la foto 5.",
       6: "Escribe aquí el mensaje de la foto 6."
@@ -320,7 +320,8 @@
       if (!origen) return;
       const proporcion = origen.offsetWidth / origen.offsetHeight;
       const movil = window.innerWidth <= 700;
-      const anchoMax = movil ? window.innerWidth * 0.86 : Math.min(window.innerWidth - 390, 640);
+      const sinTexto = !mensajes[origen.dataset.foto];
+      const anchoMax = movil || sinTexto ? window.innerWidth * 0.86 : Math.min(window.innerWidth - 390, 640);
       const altoMax = window.innerHeight * (movil ? 0.58 : 0.8);
       const ancho = Math.min(anchoMax, altoMax * proporcion);
       grande.style.width = ancho + "px";
@@ -345,6 +346,7 @@
       grande.className = "visor-foto rosa" + (pieza.classList.contains("con-foto") ? " con-foto" : "");
       grande.replaceChildren(...[...pieza.children].map(hijo => hijo.cloneNode()));
       mensaje.textContent = mensajes[pieza.dataset.foto];
+      mensaje.style.display = mensaje.textContent ? "" : "none";
 
       visor.showModal();
       visor.scrollTop = 0;
