@@ -3,41 +3,700 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Día 07 · Viajes y sitios visitados</title>
+  <title>Día 07 · Taquilla de cine</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="dias.css">
+
+  <style>
+    .day-frame.cine {
+      box-sizing: border-box;
+      width: min(640px, 100% - 20px);
+      max-width: none;
+      height: auto;
+      max-height: none;
+      aspect-ratio: auto;
+      overflow: visible;
+      margin-inline: auto;
+    }
+
+    .cine .template-content {
+      width: 100%;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .cine * { box-sizing: border-box; }
+
+    /* RECUADROS */
+    .cine .caja {
+      margin: 0 0 18px;
+      padding: 20px 16px;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 10px;
+      background: var(--paper, #F8F0E2);
+      font-family: "Cormorant Garamond", serif;
+      text-align: center;
+      color: var(--green, #18372E);
+    }
+
+    .cine .caja.falta { border: 2px solid #C0161D; }
+
+    .cine .caja h2 {
+      margin: 0 0 12px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--burgundy, #762E36);
+    }
+
+    .cine .elegido {
+      min-height: 1.4em;
+      margin: 0 0 10px;
+      font-size: 23px;
+      font-weight: 700;
+    }
+
+    .cine button,
+    .ticket-ventana button {
+      font-family: "Cormorant Garamond", serif;
+      cursor: pointer;
+    }
+
+    /* Recuadro que se despliega */
+    .cine .desplegar {
+      width: 100%;
+      padding: 12px;
+      border: 1px dashed var(--burgundy, #762E36);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 20px;
+      color: var(--burgundy, #762E36);
+    }
+
+    .cine [hidden] { display: none; }
+
+    /* CALENDARIO */
+    .calendario {
+      max-width: 360px;
+      margin: 12px auto 0;
+    }
+
+    .calendario > p {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .dias {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .dias span {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .cine .dias button {
+      aspect-ratio: 1;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 18px;
+      color: var(--green, #18372E);
+    }
+
+    /* PELÍCULAS */
+    .opciones-peli {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .cine .opciones-peli button {
+      padding: 10px;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 20px;
+      color: var(--green, #18372E);
+    }
+
+    .cine .dias button:hover,
+    .cine .dias button.activo,
+    .cine .opciones-peli button:hover,
+    .cine .opciones-peli button.activo {
+      background: var(--burgundy, #762E36);
+      color: #fff;
+    }
+
+    /* SALA CON SOFÁ */
+    .sala {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 46px;
+      padding: 18px 12px 34px;
+      border: 3px solid var(--gold, #C9A76B);
+      border-radius: 8px;
+      background: var(--green, #18372E);
+    }
+
+    .pantalla {
+      width: 80%;
+      padding-top: 8px;
+      border-top: 5px solid #fff;
+      border-radius: 50% 50% 0 0 / 18px 18px 0 0;
+      font-size: 14px;
+      letter-spacing: 4px;
+      color: #fff;
+    }
+
+    .sofa {
+      position: relative;
+      display: flex;
+      gap: 4px;
+      width: min(100%, 270px);
+      padding: 34px 30px 14px;
+      border-radius: 28px 28px 14px 14px;
+      background: #8E3B44;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, .35);
+    }
+
+    /* Reposabrazos */
+    .sofa::before,
+    .sofa::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 30px;
+      height: 68%;
+      border-radius: 16px 16px 8px 8px;
+      background: #A54B54;
+    }
+
+    .sofa::before { left: -4px; }
+    .sofa::after  { right: -4px; }
+
+    .cine .asiento {
+      flex: 1;
+      min-width: 0;
+      height: 82px;
+      padding: 0;
+      border: 2px solid #E8C9C0;
+      border-radius: 12px;
+      background: #B9626A;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .cine .asiento.activo {
+      border-color: #fff;
+      background: var(--gold, #C9A76B);
+      color: var(--green, #18372E);
+    }
+
+    .ayuda { margin: 10px 0; font-size: 17px; }
+
+    .cine .boton {
+      padding: 10px 34px;
+      border: 1px solid var(--burgundy, #762E36);
+      border-radius: 30px;
+      background: var(--burgundy, #762E36);
+      font-size: 20px;
+      color: #fff;
+    }
+
+    /* PREGUNTAS Y EXTRAS */
+    .cine fieldset {
+      min-width: 0;
+      margin: 0 0 16px;
+      padding: 0;
+      border: 0;
+    }
+
+    .cine legend {
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 0;
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .respuestas {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cine .marcar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 10px 8px;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 18px;
+      line-height: 1.2;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .cine .marcar input {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--burgundy, #762E36);
+    }
+
+    .cine .marcar span { min-width: 0; overflow-wrap: anywhere; }
+
+    .extras { display: grid; gap: 8px; }
+
+    .pie { text-align: center; }
+
+    .cine .aviso {
+      min-height: 1.4em;
+      margin: 10px 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 19px;
+      color: #C0161D;
+    }
+
+    @media (max-width: 480px) {
+      .respuestas { grid-template-columns: 1fr; }
+    }
+
+    /* VENTANA DEL TICKET */
+    .ticket-ventana {
+      box-sizing: border-box;
+      width: min(94vw, 440px);
+      max-height: 94vh;
+      margin: auto;
+      padding: 18px 16px;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 10px;
+      background: var(--green, #18372E);
+      text-align: center;
+    }
+
+    .ticket-ventana::backdrop { background: rgba(0, 0, 0, .7); }
+
+    .ticket-ventana img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .ticket-ventana p {
+      margin: 14px 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #fff;
+    }
+
+    .ticket-ventana button {
+      margin: 4px;
+      padding: 10px 24px;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 30px;
+      background: var(--gold, #C9A76B);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--green, #18372E);
+    }
+
+    .ticket-ventana button.cerrar-ticket {
+      background: transparent;
+      color: #fff;
+    }
+  </style>
 </head>
 <body class="day-body day-body--template">
-  <main class="day-frame day-template">
+  <main class="day-frame day-template cine">
     <div class="template-content">
+
       <header class="template-heading">
         <p class="template-eyebrow">Día 07 · Adviento 2026</p>
-        <h1>Viajes que queremos hacer y sitios que hemos visitado juntos</h1>
-        <p class="template-intro">Separa aquí los lugares que ya conocéis de los que queréis visitar.</p>
+        <h1>Taquilla de cine</h1>
+        <p class="template-intro">Rellena todos los recuadros para conseguir tu entrada.</p>
       </header>
-      <div class="template-sections">
-        <section class="template-card">
-          <h2>Sitios visitados</h2>
-          <p>Añade lugares y notas del viaje.</p>
-          <ol class="template-list">
-            <li><textarea class="template-input" aria-label="Sitio visitado 1"></textarea></li>
-            <li><textarea class="template-input" aria-label="Sitio visitado 2"></textarea></li>
-            <li><textarea class="template-input" aria-label="Sitio visitado 3"></textarea></li>
-            <li><textarea class="template-input" aria-label="Sitio visitado 4"></textarea></li>
-          </ol>
-        </section>
-        <section class="template-card">
-          <h2>Viajes pendientes</h2>
-          <p>Anota destinos que queréis conocer.</p>
-          <ol class="template-list">
-            <li><textarea class="template-input" aria-label="Viaje pendiente 1"></textarea></li>
-            <li><textarea class="template-input" aria-label="Viaje pendiente 2"></textarea></li>
-            <li><textarea class="template-input" aria-label="Viaje pendiente 3"></textarea></li>
-            <li><textarea class="template-input" aria-label="Viaje pendiente 4"></textarea></li>
-          </ol>
-        </section>
+
+      <!-- 1. FECHA -->
+      <section class="caja" id="caja-fecha">
+        <h2>Fecha de cita</h2>
+        <p class="elegido" id="fecha-elegida"></p>
+        <button type="button" class="desplegar" id="abrir-fecha" aria-expanded="false">Elegir fecha ▾</button>
+        <div class="calendario" id="calendario" hidden>
+          <p>Diciembre 2026</p>
+          <div class="dias" id="dias"></div>
+        </div>
+      </section>
+
+      <!-- 2. PELÍCULA -->
+      <section class="caja" id="caja-peli">
+        <h2>¿Qué película quieres ver?</h2>
+        <p class="elegido" id="peli-elegida"></p>
+        <button type="button" class="desplegar" id="abrir-peli" aria-expanded="false">Elegir película ▾</button>
+        <div class="opciones-peli" id="lista-pelis" hidden></div>
+      </section>
+
+      <!-- 3. SITIOS -->
+      <section class="caja" id="caja-asientos">
+        <h2>Elige tu sitio</h2>
+        <div class="sala">
+          <div class="pantalla">PANTALLA</div>
+          <div class="sofa">
+            <button type="button" class="asiento" data-asiento="1" aria-pressed="false" aria-label="Asiento 1">1</button>
+            <button type="button" class="asiento" data-asiento="2" aria-pressed="false" aria-label="Asiento 2">2</button>
+          </div>
+        </div>
+        <p class="ayuda">Toca los asientos y pulsa Aceptar.</p>
+        <button type="button" class="boton" id="aceptar">Aceptar</button>
+        <p class="elegido" id="asientos-elegidos" aria-live="polite"></p>
+      </section>
+
+      <!-- 4. PREGUNTAS -->
+      <section class="caja" id="caja-preguntas">
+        <h2>Tu menú</h2>
+        <div id="preguntas"></div>
+      </section>
+
+      <!-- 5. EXTRAS -->
+      <section class="caja">
+        <h2>Extras</h2>
+        <div class="extras" id="extras"></div>
+      </section>
+
+      <div class="pie">
+        <p class="aviso" id="aviso" aria-live="polite"></p>
+        <button type="button" class="boton" id="imprimir">Imprimir</button>
       </div>
+
     </div>
   </main>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <!-- TICKET -->
+  <dialog class="ticket-ventana" id="ventana">
+    <img id="ticket" alt="">
+    <p>¡Guarda este ticket! Te lo pedirán a la entrada del cine.</p>
+    <button type="button" id="guardar">Guardar ticket</button>
+    <button type="button" class="cerrar-ticket" id="cerrar">Cerrar</button>
+  </dialog>
+
+  <script>
+    /* ===== CAMBIA AQUÍ TUS OPCIONES ===== */
+
+    const peliculas = ["Love Actually", "Solo en casa", "El Grinch", "The Holiday"];
+
+    const preguntas = [
+      { texto: "¿Qué quieres beber?",       etiqueta: "Bebida",         opciones: ["Cerveza", "Refresco", "Agua"] },
+      { texto: "¿Qué quieres cenar?",       etiqueta: "Cena",           opciones: ["Pizza", "Hamburguesa", "Sushi"] },
+      { texto: "¿Con qué quieres acompañar?", etiqueta: "Acompañamiento", opciones: ["Palomitas", "Nachos", "Chuches"] }
+    ];
+
+    const extras = ["Mantita compartida", "Abrazos ilimitados", "Besitos durante la peli"];
+
+    /* ===== FIN DE TUS OPCIONES ===== */
+
+    const $ = id => document.getElementById(id);
+    const eleccion = { fecha: "", pelicula: "", asientos: [] };
+
+    function crear(tipo, texto) {
+      const elemento = document.createElement(tipo);
+      if (texto !== undefined) elemento.textContent = texto;
+      return elemento;
+    }
+
+    function quitarAviso(idCaja) {
+      $(idCaja).classList.remove("falta");
+      $("aviso").textContent = "";
+    }
+
+    /* Recuadros que se abren y se cierran */
+    function desplegar(boton, panel, abrir = panel.hidden) {
+      panel.hidden = !abrir;
+      boton.setAttribute("aria-expanded", abrir);
+    }
+
+    $("abrir-fecha").addEventListener("click", () => desplegar($("abrir-fecha"), $("calendario")));
+    $("abrir-peli").addEventListener("click", () => desplegar($("abrir-peli"), $("lista-pelis")));
+
+    function marcarUno(boton) {
+      [...boton.parentElement.children].forEach(b => b.classList.toggle("activo", b === boton));
+    }
+
+    /* 1. Calendario de diciembre */
+    ["L", "M", "X", "J", "V", "S", "D"].forEach(d => $("dias").appendChild(crear("span", d)));
+    const primerHueco = (new Date(2026, 11, 1).getDay() + 6) % 7;
+    for (let i = 0; i < primerHueco; i++) $("dias").appendChild(crear("i"));
+
+    for (let dia = 1; dia <= 31; dia++) {
+      const boton = crear("button", dia);
+      boton.type = "button";
+      boton.addEventListener("click", () => {
+        eleccion.fecha = `${String(dia).padStart(2, "0")}/12/2026`;
+        $("fecha-elegida").textContent = eleccion.fecha;
+        $("abrir-fecha").textContent = "Cambiar fecha ▾";
+        marcarUno(boton);
+        desplegar($("abrir-fecha"), $("calendario"), false);
+        quitarAviso("caja-fecha");
+      });
+      $("dias").appendChild(boton);
+    }
+
+    /* 2. Lista de películas */
+    peliculas.forEach(titulo => {
+      const boton = crear("button", titulo);
+      boton.type = "button";
+      boton.addEventListener("click", () => {
+        eleccion.pelicula = titulo;
+        $("peli-elegida").textContent = titulo;
+        $("abrir-peli").textContent = "Cambiar película ▾";
+        marcarUno(boton);
+        desplegar($("abrir-peli"), $("lista-pelis"), false);
+        quitarAviso("caja-peli");
+      });
+      $("lista-pelis").appendChild(boton);
+    });
+
+    /* 3. Asientos */
+    const asientos = [...document.querySelectorAll(".asiento")];
+
+    asientos.forEach(asiento => {
+      asiento.addEventListener("click", () => {
+        const activo = asiento.classList.toggle("activo");
+        asiento.setAttribute("aria-pressed", activo);
+        /* Si cambian los asientos, hay que volver a aceptar */
+        eleccion.asientos = [];
+        $("asientos-elegidos").textContent = "";
+      });
+    });
+
+    $("aceptar").addEventListener("click", () => {
+      eleccion.asientos = asientos.filter(a => a.classList.contains("activo")).map(a => a.dataset.asiento);
+      const total = eleccion.asientos.length;
+      $("asientos-elegidos").textContent = total
+        ? `Asientos seleccionados: ${total} (nº ${eleccion.asientos.join(" y ")})`
+        : "Toca al menos un asiento.";
+      if (total) quitarAviso("caja-asientos");
+    });
+
+    /* 4. Preguntas */
+    function casilla(tipo, nombre, texto) {
+      const label = crear("label");
+      label.className = "marcar";
+      const input = crear("input");
+      input.type = tipo;
+      input.name = nombre;
+      input.value = texto;
+      label.append(input, crear("span", texto));
+      return label;
+    }
+
+    preguntas.forEach((pregunta, i) => {
+      const grupo = crear("fieldset");
+      const respuestas = crear("div");
+      respuestas.className = "respuestas";
+      pregunta.opciones.forEach(opcion => respuestas.appendChild(casilla("radio", "pregunta" + i, opcion)));
+      grupo.append(crear("legend", pregunta.texto), respuestas);
+      grupo.addEventListener("change", () => quitarAviso("caja-preguntas"));
+      $("preguntas").appendChild(grupo);
+    });
+
+    /* 5. Extras */
+    extras.forEach(frase => $("extras").appendChild(casilla("checkbox", "extra", frase)));
+
+    /* DIBUJO DEL TICKET */
+    function color(nombre, reserva) {
+      return getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || reserva;
+    }
+
+    function partirTexto(ctx, texto, ancho) {
+      const lineas = [""];
+      texto.split(" ").forEach(palabra => {
+        const prueba = (lineas[lineas.length - 1] + " " + palabra).trim();
+        if (ctx.measureText(prueba).width > ancho && lineas[lineas.length - 1]) lineas.push(palabra);
+        else lineas[lineas.length - 1] = prueba;
+      });
+      return lineas;
+    }
+
+    function dibujarTicket(datos) {
+      const letra = (peso, px) => `${peso} ${px}px "Cormorant Garamond", serif`;
+      const granate = color("--burgundy", "#762E36");
+      const verde = color("--green", "#18372E");
+      const oro = color("--gold", "#C9A76B");
+      const papel = color("--paper", "#F8F0E2");
+
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const ancho = 800;
+
+      /* Primero se calcula la altura según el texto */
+      ctx.font = letra(700, 40);
+      const filas = datos.map(([nombre, valor]) => ({ nombre, lineas: partirTexto(ctx, valor, 660) }));
+      const alto = 200 + filas.reduce((suma, f) => suma + 56 + f.lineas.length * 46, 0) + 270;
+
+      canvas.width = ancho;
+      canvas.height = alto;
+
+      ctx.fillStyle = papel;
+      ctx.fillRect(0, 0, ancho, alto);
+
+      /* Cabecera */
+      ctx.fillStyle = granate;
+      ctx.fillRect(0, 0, ancho, 160);
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.font = letra(700, 58);
+      ctx.fillText("ENTRADA DE CINE", ancho / 2, 90);
+      ctx.font = letra(500, 28);
+      ctx.fillText("✦ Sesión especial para dos corazones ✦", ancho / 2, 132);
+
+      /* Datos */
+      let y = 215;
+      filas.forEach(fila => {
+        ctx.fillStyle = granate;
+        ctx.font = letra(600, 25);
+        ctx.fillText(fila.nombre.toUpperCase(), ancho / 2, y);
+        ctx.fillStyle = verde;
+        ctx.font = letra(700, 40);
+        fila.lineas.forEach(linea => {
+          y += 46;
+          ctx.fillText(linea, ancho / 2, y);
+        });
+        y += 56;
+      });
+
+      /* Línea para cortar */
+      const corte = alto - 230;
+      ctx.strokeStyle = oro;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([14, 10]);
+      ctx.beginPath();
+      ctx.moveTo(40, corte);
+      ctx.lineTo(ancho - 40, corte);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      /* Código de barras decorativo */
+      ctx.fillStyle = verde;
+      let x = 220;
+      for (let i = 0; x < 575; i++) {
+        const grosor = 2 + (i * 7) % 6;
+        ctx.fillRect(x, corte + 35, grosor, 90);
+        x += grosor + 4;
+      }
+
+      ctx.fillStyle = granate;
+      ctx.font = letra(700, 29);
+      ctx.fillText("Guarda este ticket: te lo pedirán", ancho / 2, corte + 165);
+      ctx.fillText("a la entrada del cine.", ancho / 2, corte + 200);
+
+      ctx.strokeStyle = oro;
+      ctx.strokeRect(14, 14, ancho - 28, alto - 28);
+
+      /* Muescas de los lados */
+      ctx.globalCompositeOperation = "destination-out";
+      [0, ancho].forEach(lado => {
+        ctx.beginPath();
+        ctx.arc(lado, corte, 28, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      return canvas;
+    }
+
+    /* BOTÓN IMPRIMIR */
+    let archivo = null;
+
+    $("imprimir").addEventListener("click", async () => {
+      const respuestas = preguntas.map((p, i) => document.querySelector(`input[name="pregunta${i}"]:checked`));
+      const faltan = [
+        ["caja-fecha", "la fecha", !eleccion.fecha],
+        ["caja-peli", "la película", !eleccion.pelicula],
+        ["caja-asientos", "los asientos (pulsa Aceptar)", !eleccion.asientos.length],
+        ["caja-preguntas", "las preguntas del menú", respuestas.includes(null)]
+      ].filter(([caja, , falta]) => {
+        $(caja).classList.toggle("falta", falta);
+        return falta;
+      });
+
+      if (faltan.length) {
+        $("aviso").textContent = "Te falta: " + faltan.map(f => f[1]).join(", ") + ".";
+        $(faltan[0][0]).scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      $("aviso").textContent = "";
+
+      const marcados = [...document.querySelectorAll('input[name="extra"]:checked')].map(e => e.value);
+      const datos = [
+        ["Película", eleccion.pelicula],
+        ["Fecha", eleccion.fecha],
+        [eleccion.asientos.length > 1 ? "Asientos" : "Asiento", eleccion.asientos.join(" y ") + " · Sofá"],
+        ...preguntas.map((p, i) => [p.etiqueta, respuestas[i].value]),
+        ["Extras", marcados.join(" · ") || "Sin extras"]
+      ];
+
+      /* Espera a que la letra esté cargada */
+      await Promise.all([500, 600, 700].map(p => document.fonts.load(`${p} 40px "Cormorant Garamond"`))).catch(() => {});
+
+      const canvas = dibujarTicket(datos);
+      $("ticket").src = canvas.toDataURL("image/png");
+      $("ticket").alt = "Entrada de cine. " + datos.map(d => d.join(": ")).join(". ");
+      canvas.toBlob(blob => {
+        archivo = new File([blob], "ticket-cine.png", { type: "image/png" });
+      });
+      $("ventana").showModal();
+    });
+
+    /* GUARDAR EL TICKET */
+    $("guardar").addEventListener("click", async () => {
+      if (!archivo) return;
+
+      /* En el móvil se abre el menú para guardar la imagen */
+      const movil = window.matchMedia("(pointer: coarse)").matches;
+      if (movil && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        try {
+          await navigator.share({ files: [archivo] });
+          return;
+        } catch (error) {
+          if (error.name === "AbortError") return;
+        }
+      }
+
+      /* En el ordenador se descarga */
+      const enlace = crear("a");
+      enlace.href = URL.createObjectURL(archivo);
+      enlace.download = archivo.name;
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
+    });
+
+    $("cerrar").addEventListener("click", () => $("ventana").close());
+  </script>
 </body>
 </html>
