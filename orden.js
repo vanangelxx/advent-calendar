@@ -1,9 +1,9 @@
 
 const ordenDias = [
   "portada",
-  "sopa-letras",
-  "como-te-veo",
   "bratislava",
+  "como-te-veo",
+  "sopa-letras",
   "fotos-mensajes",
   "this-or-that",
   "viajes",
