@@ -88,6 +88,25 @@ body {
     place-items: center;
 }
 
+/* DÍA, ENCIMA DEL TÍTULO */
+
+.basket-area .day-indicator {
+    position: absolute;
+    z-index: 4;
+    top: 32%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 88%;
+    margin: 0;
+    text-align: center;
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--burgundy);
+    pointer-events: none;
+}
+
 /* TÍTULO DENTRO DE LA CESTA */
 
 .basket-title {
@@ -209,7 +228,7 @@ body {
 
 .hoodie {
     left: 43%;
-    bottom: 5%;
+    bottom: 10%;
     width: 15%;
     height: 21%;
 }
@@ -245,10 +264,17 @@ body {
 
 .star {
     position: absolute;
-    color: var(--gold);
     z-index: 2;
-    font-size: clamp(14px, 2vw, 23px);
+    width: clamp(10px, 1.6vw, 18px);
+    aspect-ratio: 1;
+    background: var(--gold);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
     pointer-events: none;
+}
+
+.star-5 {
+    width: 5px;
+    clip-path: circle(50%);
 }
 
 .star-1 { top: 18%; left: 39%; }
@@ -455,67 +481,33 @@ body {
         width: 88%;
     }
 
-    .speaker {
-        left: 5%;
-        top: 13%;
-        width: 16%;
-        height: 19%;
-    }
+    /* Fila de arriba */
+    .speaker     { left: 5%;   right: auto; top: 9%;  bottom: auto; width: 20%; height: 17%; }
+    .laspalmas   { left: 40%;  right: auto; top: 6%;  bottom: auto; width: 20%; height: 17%; }
+    .realmadrid  { left: auto; right: 5%;  top: 9%;  bottom: auto; width: 20%; height: 17%; }
 
-    .laspalmas {
-        left: 42%;
-        top: 9%;
-        width: 16%;
-        height: 18%;
-    }
+    /* Laterales */
+    .extra-one   { left: 3%;   right: auto; top: 34%; bottom: auto; width: 21%; height: 17%; }
+    .playstation { left: auto; right: 3%;  top: 34%; bottom: auto; width: 21%; height: 17%; }
+    .nba         { left: 5%;   right: auto; top: 57%; bottom: auto; width: 20%; height: 16%; }
+    .beer        { left: auto; right: 5%;  top: 57%; bottom: auto; width: 20%; height: 16%; }
 
-    .realmadrid {
-        right: 4%;
-        top: 15%;
-        width: 17%;
-        height: 19%;
-    }
+    /* Fila de abajo */
+    .hoodie      { left: 22%;  right: auto; top: auto; bottom: 10%; width: 20%; height: 16%; }
+    .extra-two   { left: auto; right: 22%; top: auto; bottom: 10%; width: 20%; height: 16%; }
 
-    .playstation {
-        right: 3%;
-        top: 43%;
-        width: 19%;
-        height: 18%;
-    }
+    /* Estrellas */
+    .star-1 { top: 22%;    left: 30%;  right: auto; bottom: auto; }
+    .star-2 { top: 22%;    right: 30%; left: auto;  bottom: auto; }
+    .star-3 { bottom: 14%; left: 8%;   top: auto;   right: auto; }
+    .star-4 { bottom: 14%; right: 8%;  top: auto;   left: auto; }
+    .star-5 { top: 50%;    left: 25%;  right: auto; bottom: auto; }
+    .star-6 { top: 50%;    right: 25%; left: auto;  bottom: auto; }
 
-    .beer {
-        right: 10%;
-        bottom: 8%;
-        width: 12%;
-        height: 18%;
-    }
-
-    .hoodie {
-        left: 42%;
-        bottom: 4%;
-        width: 16%;
-        height: 18%;
-    }
-
-    .nba {
-        left: 7%;
-        bottom: 8%;
-        width: 14%;
-        height: 17%;
-    }
-
-    .extra-one {
-        left: 2%;
-        top: 43%;
-        width: 15%;
-        height: 18%;
-    }
-
-    .extra-two {
-        left: 24%;
-        bottom: 7%;
-        width: 13%;
-        height: 17%;
+    /* Día 03 encima del título, dentro de la cesta */
+    .basket-area .day-indicator {
+        top: 30%;
+        font-size: 10px;
     }
 
     .object-description {
@@ -630,7 +622,7 @@ body {
         onclick="showExplanation('NBA')">
         <img src="../imagenes/nba.png" alt="Símbolo NBA">
         <span class="object-name">NBA</span>
-        <span class="object-description">Y canastaaa</span>
+        <span class="object-description">Ja Morant</span>
     </button>
 
     <!-- 8. OBJETO NUEVO -->
@@ -650,12 +642,12 @@ body {
     </button>
 
     <!-- DETALLES DECORATIVOS -->
-    <span class="star star-1">✧</span>
-    <span class="star star-2">✳</span>
-    <span class="star star-3">✧</span>
-    <span class="star star-4">✳</span>
-    <span class="star star-5">·</span>
-    <span class="star star-6">✧</span>
+    <span class="star star-1"></span>
+    <span class="star star-2"></span>
+    <span class="star star-3"></span>
+    <span class="star star-4"></span>
+    <span class="star star-5"></span>
+    <span class="star star-6"></span>
 
     <!-- BOTÓN DE MENSAJE -->
     <button type="button" class="message-button" id="message-button">💌 Mensaje</button>
@@ -757,7 +749,7 @@ document.addEventListener("keydown", function(event) {
 
 /* MENSAJE DEL CORAZÓN: cambia aquí tu texto */
 
-const heartMessage = "Mucha suerte en el exámen. Seguro que te sale muy bien, te quieroo ♡";
+const heartMessage = "Gracias por ser como eres. Me encantas, y te quiero mucho ♡";
 
 const heartOverlay = document.getElementById("heart-overlay");
 
