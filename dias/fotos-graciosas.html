@@ -3,31 +3,435 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Día 14 · Muchas fotos mías</title>
+  <title>Día 14 · Top secret</title>
   <link rel="stylesheet" href="dias.css">
+
+  <style>
+    /* HOJA SECRETA */
+
+    .secret-sheet {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: clamp(20px, 4vw, 34px);
+      border: 1px solid var(--gold, #C9A76B);
+      background: rgba(248, 240, 226, 0.8);
+    }
+
+    /* Para: ____  /  De: ____ */
+
+    .address {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.9rem;
+      line-height: 1.2;
+      color: var(--burgundy, #762E36);
+    }
+
+    .address .line {
+      flex: 1;
+      min-width: 0;
+      padding: 0 8px;
+      border-bottom: 1px solid var(--burgundy, #762E36);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--dark-red, #4B252A);
+    }
+
+    .address--from {
+      margin-top: 22px;
+    }
+
+    /* TABLA DEL CÓDIGO */
+
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 10px;
+      margin: 28px 0 24px;
+    }
+
+    .code-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 1.7rem;
+      line-height: 1;
+      color: var(--dark-red, #4B252A);
+    }
+
+    .code-item svg {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      display: block;
+    }
+
+    /* FRASE DE INSTRUCCIÓN */
+
+    .instruction {
+      margin: 0;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.3rem;
+      line-height: 1.4;
+      color: var(--green, #18372E);
+    }
+
+    /* MENSAJE CIFRADO */
+
+    .message-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px 22px;
+      margin: 18px 0 4px;
+      padding: 18px 4px;
+    }
+
+    .word {
+      display: inline-flex;
+      align-items: flex-end;
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+
+    .word svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+
+    .punct {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--burgundy, #762E36);
+    }
+
+    /* SOLUCIÓN */
+
+    .reveal-btn {
+      display: block;
+      margin: 8px auto 0;
+      padding: 9px 16px;
+      border: 1px solid var(--gold, #C9A76B);
+      background: var(--cream, #F2E9D8);
+      color: var(--burgundy, #762E36);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .reveal-btn:hover {
+      background: var(--burgundy, #762E36);
+      color: var(--cream, #F2E9D8);
+    }
+
+    .solution {
+      margin: 16px 0 0;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      line-height: 1.4;
+      color: var(--burgundy, #762E36);
+      animation: fade-in .6s ease;
+    }
+
+    .solution[hidden] {
+      display: none;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* MÓVIL */
+
+    @media (max-width: 420px) {
+      .address { font-size: 1.6rem; }
+      .address .line { font-size: 1.2rem; }
+      .code-grid { gap: 12px 4px; }
+      .code-item { font-size: 1.4rem; gap: 5px; }
+      .code-item svg { width: 34px; height: 34px; }
+      .word svg { width: 28px; height: 28px; }
+      .message-box { gap: 14px 16px; }
+      .instruction { font-size: 1.15rem; }
+    }
+  </style>
 </head>
 <body class="day-body day-body--template">
+
+  <!-- ICONOS DEL CÓDIGO (dibujados en código, no hace falta subir imágenes) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+
+      <symbol id="ic-heart" viewBox="0 0 40 40">
+        <path d="M20 35 C6 25 3 16 8 10 C12 6 18 7 20 12 C22 7 28 6 32 10 C37 16 34 25 20 35 Z" fill="#B9454F"/>
+        <path d="M11 14 C12 11.5 14.5 11 16 12" fill="none" stroke="#F3C3BA" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+
+      <symbol id="ic-bell" viewBox="0 0 40 40">
+        <circle cx="20" cy="5" r="2.5" fill="#C9A76B"/>
+        <path d="M20 6 C13 6 10 12 10 19 C10 24 8 27 5 29 L35 29 C32 27 30 24 30 19 C30 12 27 6 20 6 Z" fill="#B9454F"/>
+        <rect x="5" y="28" width="30" height="3.5" rx="1.75" fill="#F3C3BA"/>
+        <circle cx="20" cy="35" r="3.2" fill="#C9A76B"/>
+      </symbol>
+
+      <symbol id="ic-cupcake" viewBox="0 0 40 40">
+        <path d="M9 22 L31 22 L28 36 Q27.7 37.5 26 37.5 L14 37.5 Q12.3 37.5 12 36 Z" fill="#B9454F"/>
+        <path d="M15 23 L16.5 36 M20 23 L20 36 M25 23 L23.5 36" stroke="#F3C3BA" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M7 22.5 C4.5 15 10.5 11 15.5 12 C16.5 6.5 24 6.5 25 12 C30 11 35.5 15.5 33 22.5 Z" fill="#F3C3BA"/>
+        <circle cx="20" cy="7" r="3" fill="#B9454F"/>
+      </symbol>
+
+      <symbol id="ic-donut" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="10.5" fill="none" stroke="#D9A76B" stroke-width="10"/>
+        <circle cx="20" cy="20" r="10.5" fill="none" stroke="#F0A8A0" stroke-width="7"/>
+        <path d="M12 12 L14 14 M26 11 L24.5 13.5 M30 21 L27.5 21.5 M24 29.5 L23 27 M14.5 29 L16 26.5 M10.5 21 L13 20.3" stroke="#762E36" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+
+      <symbol id="ic-smile" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="15.5" fill="#F3C3BA" stroke="#E9A59A" stroke-width="1.5"/>
+        <circle cx="14.5" cy="17" r="2" fill="#B9454F"/>
+        <circle cx="25.5" cy="17" r="2" fill="#B9454F"/>
+        <path d="M13 23.5 Q20 31 27 23.5" fill="none" stroke="#B9454F" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="10.5" cy="23" r="2.6" fill="#EE9C92" opacity=".7"/>
+        <circle cx="29.5" cy="23" r="2.6" fill="#EE9C92" opacity=".7"/>
+      </symbol>
+
+      <symbol id="ic-house" viewBox="0 0 40 40">
+        <rect x="28" y="8" width="4.5" height="9" fill="#B9454F"/>
+        <rect x="8" y="19" width="24" height="17" fill="#F3C3BA"/>
+        <path d="M3.5 21 L20 6 L36.5 21 Z" fill="#B9454F" stroke="#B9454F" stroke-width="1.5" stroke-linejoin="round"/>
+        <rect x="16.5" y="26" width="7" height="10" rx="1" fill="#B9454F"/>
+      </symbol>
+
+      <symbol id="ic-envelope" viewBox="0 0 40 40">
+        <rect x="4" y="9" width="32" height="23" rx="3" fill="#F3C3BA" stroke="#B9454F" stroke-width="2"/>
+        <path d="M5 11 L20 23 L35 11" fill="none" stroke="#B9454F" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M20 29 C16.5 26.5 16 24.5 17.5 23.6 C18.6 23.1 19.6 23.6 20 24.7 C20.4 23.6 21.4 23.1 22.5 23.6 C24 24.5 23.5 26.5 20 29 Z" fill="#B9454F"/>
+      </symbol>
+
+      <symbol id="ic-moon" viewBox="0 0 40 40">
+        <path d="M28 5.5 A15 15 0 1 0 34.5 28 A12 12 0 0 1 28 5.5 Z" fill="#D9A76B"/>
+        <circle cx="31" cy="9" r="1.6" fill="#B9454F"/>
+        <circle cx="35" cy="16" r="1.2" fill="#B9454F"/>
+      </symbol>
+
+      <symbol id="ic-mug" viewBox="0 0 40 40">
+        <path d="M14 3.5 Q11 7 14 9.5 Q17 12 14 14.5 M22 3.5 Q19 7 22 9.5 Q25 12 22 14.5" fill="none" stroke="#C9A76B" stroke-width="2" stroke-linecap="round"/>
+        <path d="M28 19 C36 19 36 31 28 31" fill="none" stroke="#B9454F" stroke-width="3" stroke-linecap="round"/>
+        <rect x="7" y="16" width="21" height="20" rx="3.5" fill="#B9454F"/>
+        <path d="M17.5 31 C13 27.5 12 24 14.5 22.7 C16 22 17.2 22.8 17.5 24 C17.8 22.8 19 22 20.5 22.7 C23 24 22 27.5 17.5 31 Z" fill="#F3C3BA"/>
+      </symbol>
+
+      <symbol id="ic-star" viewBox="0 0 40 40">
+        <polygon points="20,5 24.1,15.3 35.2,16.1 26.7,23.2 29.4,33.9 20,28 10.6,33.9 13.3,23.2 4.8,16.1 15.9,15.3"
+                 fill="#B9454F" stroke="#B9454F" stroke-width="2" stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="ic-tulip" viewBox="0 0 40 40">
+        <path d="M20 24 L20 37" stroke="#5E8B5A" stroke-width="3" stroke-linecap="round"/>
+        <path d="M20 33 C13 33 10.5 28 10.5 28 C16 27.5 19 29.5 20 33 Z" fill="#5E8B5A"/>
+        <path d="M20 33 C27 33 29.5 28 29.5 28 C24 27.5 21 29.5 20 33 Z" fill="#5E8B5A"/>
+        <path d="M11 8 C9.5 17 13 25 20 25 C27 25 30.5 17 29 8 C26 11.5 22.5 9.5 20 5.5 C17.5 9.5 14 11.5 11 8 Z" fill="#B9454F"/>
+        <path d="M20 5.5 C19 12 19 19 20 25" fill="none" stroke="#F3C3BA" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      </symbol>
+
+      <symbol id="ic-pine" viewBox="0 0 40 40">
+        <rect x="17" y="32" width="6" height="6" fill="#8A5A3C"/>
+        <path d="M20 7 L31 18 H9 Z" fill="#4F8A5E" stroke="#3E7350" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M20 13 L33.5 26 H6.5 Z" fill="#4F8A5E" stroke="#3E7350" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M20 20 L36 34 H4 Z" fill="#4F8A5E" stroke="#3E7350" stroke-width="1" stroke-linejoin="round"/>
+        <circle cx="20" cy="5" r="2.6" fill="#D9A76B"/>
+        <circle cx="15" cy="22" r="1.8" fill="#B9454F"/>
+        <circle cx="24.5" cy="28" r="1.8" fill="#D9A76B"/>
+        <circle cx="14" cy="30.5" r="1.8" fill="#B9454F"/>
+      </symbol>
+
+      <symbol id="ic-lupa" viewBox="0 0 40 40">
+        <line x1="25" y1="25" x2="34.5" y2="34.5" stroke="#B9454F" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="17" cy="17" r="11" fill="#F3C3BA" stroke="#B9454F" stroke-width="3"/>
+        <path d="M11.5 15 Q13 11.5 16.5 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      </symbol>
+
+      <symbol id="ic-rainbow" viewBox="0 0 40 40">
+        <path d="M4 29 A16 16 0 0 1 36 29" fill="none" stroke="#B9454F" stroke-width="4.5"/>
+        <path d="M10 29 A10 10 0 0 1 30 29" fill="none" stroke="#F3A9A0" stroke-width="4.5"/>
+        <path d="M15.5 29 A4.5 4.5 0 0 1 24.5 29" fill="none" stroke="#D9A76B" stroke-width="4.5"/>
+      </symbol>
+
+      <symbol id="ic-bubble" viewBox="0 0 40 40">
+        <path d="M7 7 H33 Q37 7 37 11 V24 Q37 28 33 28 H19 L11 35 V28 H7 Q3 28 3 24 V11 Q3 7 7 7 Z" fill="#F3C3BA" stroke="#B9454F" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M20 23.5 C15.2 19.8 14.2 16.2 16.8 14.8 C18.3 14 19.6 14.8 20 16.2 C20.4 14.8 21.7 14 23.2 14.8 C25.8 16.2 24.8 19.8 20 23.5 Z" fill="#B9454F"/>
+      </symbol>
+
+      <symbol id="ic-calendar" viewBox="0 0 40 40">
+        <rect x="7" y="8" width="26" height="28" rx="3.5" fill="#F3C3BA" stroke="#B9454F" stroke-width="2"/>
+        <path d="M7 17 V11.5 Q7 8 10.5 8 H29.5 Q33 8 33 11.5 V17 Z" fill="#B9454F"/>
+        <rect x="12.5" y="4" width="3.2" height="8" rx="1.6" fill="#762E36"/>
+        <rect x="24.3" y="4" width="3.2" height="8" rx="1.6" fill="#762E36"/>
+        <path d="M20 32 C15.5 28.5 14.5 25 17 23.8 C18.5 23.2 19.7 24 20 25.3 C20.3 24 21.5 23.2 23 23.8 C25.5 25 24.5 28.5 20 32 Z" fill="#B9454F"/>
+      </symbol>
+
+      <symbol id="ic-gift" viewBox="0 0 40 40">
+        <rect x="7" y="18" width="26" height="18" rx="1.5" fill="#F3C3BA" stroke="#B9454F" stroke-width="2"/>
+        <rect x="4.5" y="13" width="31" height="7" rx="1.5" fill="#F3C3BA" stroke="#B9454F" stroke-width="2"/>
+        <rect x="18" y="13" width="4" height="23" fill="#B9454F"/>
+        <path d="M20 13 C12 3.5 7 8 11 11.5 C13.5 13 18 13 20 13 Z" fill="#B9454F"/>
+        <path d="M20 13 C28 3.5 33 8 29 11.5 C26.5 13 22 13 20 13 Z" fill="#B9454F"/>
+      </symbol>
+
+      <symbol id="ic-pencil" viewBox="0 0 40 40">
+        <polygon points="6,34 7.5,26.5 13.5,32.5" fill="#F0D2A8"/>
+        <polygon points="6,34 7,30.5 9.5,33" fill="#762E36"/>
+        <polygon points="7.5,26.5 26,8 32,14 13.5,32.5" fill="#B9454F"/>
+        <line x1="10.5" y1="29.5" x2="29" y2="11" stroke="#F3C3BA" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+        <polygon points="26,8 29.5,4.5 35.5,10.5 32,14" fill="#F3C3BA" stroke="#B9454F" stroke-width="1.2" stroke-linejoin="round"/>
+      </symbol>
+
+    </defs>
+  </svg>
+
   <main class="day-frame day-template">
     <div class="template-content">
+
       <header class="template-heading">
         <p class="template-eyebrow">Día 14 · Adviento 2026</p>
-        <h1>Muchas fotos mías</h1>
-        <p class="template-intro">Añade tus fotos y completa los pies de foto.</p>
+        <h1>Top secret</h1>
+        <p class="template-intro">Hay un mensaje escondido para ti. Usa el código para descifrarlo.</p>
       </header>
-      <section class="template-card">
-        <h2>Galería</h2>
-        <p>Reemplaza cada espacio por una foto.</p>
-        <div class="template-photos">
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 1"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 2"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 3"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 4"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 5"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 6"></textarea></figure>
-        </div>
+
+      <section class="secret-sheet">
+
+        <!-- PARA -->
+        <p class="address">Para: <span class="line">Alvaro</span></p>
+
+        <!-- TABLA DEL CÓDIGO (se rellena sola desde el JavaScript) -->
+        <div class="code-grid" id="code-grid" aria-label="Tabla del código"></div>
+
+        <p class="instruction">¿Puedes leer el mensaje de abajo<br>usando el código de arriba?</p>
+
+        <!-- MENSAJE CIFRADO (se rellena solo desde el JavaScript) -->
+        <div class="message-box" id="message-box" aria-label="Mensaje cifrado"></div>
+
+        <!-- DE -->
+        <p class="address address--from">De: <span class="line">Clara</span></p>
+
+        <!-- SOLUCIÓN (opcional) -->
+        <button class="reveal-btn" id="reveal-btn" type="button">Revelar mensaje</button>
+        <p class="solution" id="solution" hidden></p>
+
       </section>
+
     </div>
   </main>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <script>
+    /* 1. EL MENSAJE (sin acentos da igual, se ignoran) */
+
+    const MESSAGE = "no sabes lo mucho que te quiero y lo que te echo de menos, pero me caes muy bien";
+
+    /* 2. EL CÓDIGO: cada letra del mensaje necesita su dibujo.
+          Si cambias el mensaje y aparece una letra nueva, añádela aquí
+          con el nombre de uno de los iconos (ic-...) del principio del archivo. */
+
+    const CODE = {
+      a: "heart",
+      b: "bell",
+      c: "cupcake",
+      d: "donut",
+      e: "smile",
+      h: "house",
+      i: "envelope",
+      l: "moon",
+      m: "mug",
+      n: "star",
+      o: "tulip",
+      p: "pine",
+      q: "lupa",
+      r: "rainbow",
+      s: "bubble",
+      t: "calendar",
+      u: "gift",
+      y: "pencil"
+    };
+
+    /* A partir de aquí no hace falta tocar nada */
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    function makeIcon(name) {
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("viewBox", "0 0 40 40");
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(SVG_NS, "use");
+      use.setAttribute("href", "#ic-" + name);
+      svg.appendChild(use);
+      return svg;
+    }
+
+    /* Tabla del código, por orden alfabético */
+    const grid = document.getElementById("code-grid");
+
+    Object.keys(CODE).sort().forEach(letter => {
+      const item = document.createElement("div");
+      item.className = "code-item";
+
+      const text = document.createElement("span");
+      text.textContent = letter.toUpperCase() + " =";
+
+      item.appendChild(text);
+      item.appendChild(makeIcon(CODE[letter]));
+      grid.appendChild(item);
+    });
+
+    /* Mensaje cifrado, palabra por palabra */
+    const box = document.getElementById("message-box");
+
+    MESSAGE.split(" ").forEach(word => {
+      const group = document.createElement("span");
+      group.className = "word";
+
+      [...word].forEach(char => {
+        const base = char.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+        if (CODE[base]) {
+          group.appendChild(makeIcon(CODE[base]));
+        } else {
+          const mark = document.createElement("span");
+          mark.className = "punct";
+          mark.textContent = char;
+          group.appendChild(mark);
+        }
+      });
+
+      box.appendChild(group);
+    });
+
+    /* Botón para revelar la solución */
+    const solution = document.getElementById("solution");
+    const revealBtn = document.getElementById("reveal-btn");
+
+    solution.textContent = MESSAGE.charAt(0).toUpperCase() + MESSAGE.slice(1) + ".";
+
+    revealBtn.addEventListener("click", () => {
+      solution.hidden = !solution.hidden;
+      revealBtn.textContent = solution.hidden ? "Revelar mensaje" : "Ocultar mensaje";
+    });
+  </script>
 </body>
 </html>
