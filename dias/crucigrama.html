@@ -4,30 +4,426 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Día 20 · Crucigramas</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="dias.css">
+
+  <style>
+    .day-frame.crucigrama {
+      box-sizing: border-box;
+      width: min(760px, 100% - 20px);
+      max-width: none;
+      height: auto;
+      max-height: none;
+      aspect-ratio: auto;
+      overflow: visible;
+      margin-inline: auto;
+    }
+
+    .crucigrama .template-content {
+      width: 100%;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .crucigrama * { box-sizing: border-box; }
+
+    /* CUADRÍCULA */
+    .rejilla-caja {
+      container-type: inline-size;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .rejilla {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    .casilla {
+      position: relative;
+      aspect-ratio: 1;
+      border: 1px solid var(--burgundy, #762E36);
+      background: #fff;
+    }
+
+    .casilla input {
+      display: block;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      outline: 0;
+      background: transparent;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(15px, 5.2cqw, 28px);
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--green, #18372E);
+      caret-color: transparent;
+    }
+
+    .casilla .num {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(8px, 2.4cqw, 12px);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--burgundy, #762E36);
+      pointer-events: none;
+    }
+
+    .casilla.palabra { background: #F6E7C8; }
+    .casilla.activa  { background: var(--gold, #C9A76B); }
+
+    /* Palabra correcta: subrayada */
+    .casilla.hecha input {
+      text-decoration: underline;
+      text-decoration-color: var(--burgundy, #762E36);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+    }
+
+    /* PISTA ACTUAL */
+    .pista-actual {
+      min-height: 2.6em;
+      margin: 14px auto 0;
+      max-width: 520px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 20px;
+      line-height: 1.3;
+      text-align: center;
+      color: var(--burgundy, #762E36);
+    }
+
+    /* PISTAS */
+    .pistas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .pistas h2 { margin-top: 0; }
+
+    .pistas ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pistas li {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 10px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 19px;
+      line-height: 1.3;
+      color: var(--green, #18372E);
+      cursor: pointer;
+    }
+
+    .pistas li b {
+      flex-shrink: 0;
+      min-width: 1.6em;
+      color: var(--burgundy, #762E36);
+    }
+
+    .pistas li.activa { background: #F6E7C8; }
+
+    .pistas li span { flex: 1; min-width: 0; }
+
+    .pistas .boton-pista {
+      flex-shrink: 0;
+      align-self: flex-start;
+      margin: 2px 0 0;
+      padding: 2px 10px;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 20px;
+      background: #fff;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--burgundy, #762E36);
+      cursor: pointer;
+    }
+
+    .pistas .boton-pista:hover:not(:disabled) {
+      background: var(--burgundy, #762E36);
+      color: #fff;
+    }
+
+    .pistas .boton-pista:disabled {
+      opacity: .35;
+      cursor: default;
+    }
+
+    .pistas li.hecha span {
+      text-decoration: underline;
+      text-decoration-color: var(--burgundy, #762E36);
+      text-decoration-thickness: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .pistas { grid-template-columns: 1fr; }
+      .pistas li { font-size: 18px; }
+    }
+  </style>
 </head>
 <body class="day-body day-body--template">
-  <main class="day-frame day-template">
+  <main class="day-frame day-template crucigrama">
     <div class="template-content">
+
       <header class="template-heading">
-        <p class="template-eyebrow">Día 20 · Adviento 2026</p>
+        <p class="template-eyebrow">Día 16 · Adviento 2026</p>
         <h1>Crucigramas</h1>
-        <p class="template-intro">Prepara la cuadrícula y añade las pistas para completar el crucigrama.</p>
+        <p class="template-intro">Toca una casilla y escribe. Si la tocas otra vez, cambia entre horizontal y vertical.</p>
       </header>
-      <div class="template-sections">
+
+      <section class="template-card">
+        <h2>Cuadrícula</h2>
+        <div class="rejilla-caja">
+          <div class="rejilla" id="rejilla" role="group" aria-label="Cuadrícula del crucigrama"></div>
+        </div>
+        <p class="pista-actual" id="pista-actual" aria-live="polite">Toca una casilla para ver su pista.</p>
+      </section>
+
+      <div class="pistas">
         <section class="template-card">
-          <h2>Cuadrícula</h2>
-          <p>Espacio para dibujar o insertar el crucigrama.</p>
-          <textarea class="template-input template-input--large" aria-label="Cuadrícula del crucigrama"></textarea>
+          <h2>Horizontales</h2>
+          <ol id="lista-h"></ol>
         </section>
         <section class="template-card">
-          <h2>Pistas</h2>
-          <p>Escribe aquí las pistas y las respuestas que quieras añadir.</p>
-          <textarea class="template-input template-input--large" aria-label="Pistas y respuestas del crucigrama"></textarea>
+          <h2>Verticales</h2>
+          <ol id="lista-v"></ol>
         </section>
       </div>
+
     </div>
   </main>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <script>
+    /* PALABRAS: n = número, dir = h (horizontal) o v (vertical),
+       f = fila y c = columna donde empieza (contando desde 0), r = respuesta */
+    const palabras = [
+      { n: 3,  dir: "h", f: 3,  c: 0, r: "MOLDAVIA",  pista: "País europeo sin salida al mar, entre Rumanía y Ucrania." },
+      { n: 7,  dir: "h", f: 7,  c: 2, r: "TIFLIS",    pista: "Capital de Georgia, conocida también por el nombre de Tbilisi." },
+      { n: 9,  dir: "h", f: 10, c: 2, r: "LIUBLIANA", pista: "Capital eslovena situada junto al río Ljubljanica." },
+      { n: 10, dir: "h", f: 12, c: 1, r: "ANDORRA",   pista: "Pequeño país pirenaico cuya capital comparte su nombre." },
+
+      { n: 1,  dir: "v", f: 0,  c: 5, r: "EREVAN",    pista: "Capital armenia al pie del monte Ararat." },
+      { n: 2,  dir: "v", f: 0,  c: 7, r: "BUTAN",     pista: "Reino del Himalaya cuya capital es Timbu." },
+      { n: 3,  dir: "v", f: 3,  c: 0, r: "MINSK",     pista: "Capital bielorrusa atravesada por el río Svislach." },
+      { n: 5,  dir: "v", f: 3,  c: 2, r: "LESOTO",    pista: "Reino africano rodeado por completo por Sudáfrica." },
+      { n: 6,  dir: "v", f: 5,  c: 9, r: "TALLIN",    pista: "Capital báltica cuyo casco antiguo conserva murallas medievales." },
+      { n: 8,  dir: "v", f: 7,  c: 7, r: "SURINAM",   pista: "País sudamericano cuya capital es Paramaribo." }
+    ];
+
+    const COLUMNAS = 11;
+    const FILAS = 14;
+    const nombreDir = { h: "Horizontal", v: "Vertical" };
+
+    const rejilla = document.getElementById("rejilla");
+    const textoPista = document.getElementById("pista-actual");
+
+    const casillas = {};   // "fila,columna" -> casilla
+    let actual = null;     // { casilla, dir }
+
+    /* Crea las casillas a partir de las palabras */
+    palabras.forEach(palabra => {
+      palabra.casillas = [];
+      [...palabra.r].forEach((letra, i) => {
+        const f = palabra.f + (palabra.dir === "v" ? i : 0);
+        const c = palabra.c + (palabra.dir === "h" ? i : 0);
+        const clave = f + "," + c;
+
+        if (!casillas[clave]) {
+          const caja = document.createElement("div");
+          caja.className = "casilla";
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.autocomplete = "off";
+          input.autocapitalize = "characters";
+          input.spellcheck = false;
+          input.setAttribute("aria-label", `Fila ${f + 1}, columna ${c + 1}`);
+          caja.appendChild(input);
+
+          casillas[clave] = { f, c, caja, input, palabras: {} };
+        }
+
+        const casilla = casillas[clave];
+        casilla.palabras[palabra.dir] = palabra;
+        palabra.casillas.push(casilla);
+
+        /* Número en la primera casilla de la palabra */
+        if (i === 0) {
+          let num = casilla.caja.querySelector(".num");
+          if (!num) {
+            num = document.createElement("span");
+            num.className = "num";
+            num.textContent = palabra.n;
+            casilla.caja.appendChild(num);
+          }
+        }
+      });
+    });
+
+    /* Coloca todo en la cuadrícula */
+    for (let f = 0; f < FILAS; f++) {
+      for (let c = 0; c < COLUMNAS; c++) {
+        const casilla = casillas[f + "," + c];
+        rejilla.appendChild(casilla ? casilla.caja : document.createElement("div"));
+      }
+    }
+
+    /* Lista de pistas */
+    palabras.forEach(palabra => {
+      const li = document.createElement("li");
+      const numero = document.createElement("b");
+      numero.textContent = palabra.n + ".";
+      const texto = document.createElement("span");
+      texto.textContent = palabra.pista;
+
+      /* Botón que enseña una letra de la palabra */
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "boton-pista";
+      boton.textContent = "Pista";
+      boton.setAttribute("aria-label", `Ver una letra de la palabra ${palabra.n} ${nombreDir[palabra.dir]}`);
+      boton.addEventListener("click", event => {
+        event.stopPropagation();
+        seleccionar(palabra.casillas[0], palabra.dir);
+        darPista(palabra);
+      });
+      palabra.boton = boton;
+
+      li.append(numero, texto, boton);
+      li.addEventListener("click", () => {
+        seleccionar(palabra.casillas[0], palabra.dir);
+        palabra.casillas[0].input.focus();
+      });
+      palabra.li = li;
+      document.getElementById("lista-" + palabra.dir).appendChild(li);
+    });
+
+    /* Marca la palabra elegida */
+    function seleccionar(casilla, dir) {
+      if (!casilla.palabras[dir]) dir = dir === "h" ? "v" : "h";
+      const palabra = casilla.palabras[dir];
+      actual = { casilla, dir, palabra };
+
+      Object.values(casillas).forEach(x => x.caja.classList.remove("palabra", "activa"));
+      palabras.forEach(p => p.li.classList.remove("activa"));
+
+      palabra.casillas.forEach(x => x.caja.classList.add("palabra"));
+      casilla.caja.classList.add("activa");
+      palabra.li.classList.add("activa");
+
+      textoPista.textContent = `${palabra.n} ${nombreDir[dir]} · ${palabra.pista}`;
+    }
+
+    /* Pone una letra correcta en una casilla que falte o esté mal */
+    function darPista(palabra) {
+      const faltan = palabra.casillas.filter((x, i) => x.input.value !== palabra.r[i]);
+      if (!faltan.length) return;
+      const casilla = faltan[Math.floor(Math.random() * faltan.length)];
+      casilla.input.value = palabra.r[palabra.casillas.indexOf(casilla)];
+      revisar();
+    }
+
+    /* Subraya las palabras que tienen todas las letras correctas */
+    function revisar() {
+      Object.values(casillas).forEach(x => x.caja.classList.remove("hecha"));
+      palabras.forEach(palabra => {
+        const correcta = palabra.casillas.every((x, i) => x.input.value === palabra.r[i]);
+        palabra.li.classList.toggle("hecha", correcta);
+        palabra.boton.disabled = correcta;
+        if (correcta) palabra.casillas.forEach(x => x.caja.classList.add("hecha"));
+      });
+    }
+
+    function mover(delta) {
+      const lista = actual.palabra.casillas;
+      const siguiente = lista[lista.indexOf(actual.casilla) + delta];
+      if (!siguiente) return null;
+      seleccionar(siguiente, actual.dir);
+      siguiente.input.focus();
+      return siguiente;
+    }
+
+    Object.values(casillas).forEach(casilla => {
+      const { input, caja } = casilla;
+
+      /* Tocar: elige la casilla; si ya estaba elegida, cambia de dirección */
+      let yaElegida = false;
+
+      /* Se mira antes de que el foco la elija */
+      caja.addEventListener("pointerdown", () => {
+        yaElegida = !!actual && actual.casilla === casilla;
+      });
+
+      caja.addEventListener("click", () => {
+        if (yaElegida) seleccionar(casilla, actual.dir === "h" ? "v" : "h");
+        yaElegida = false;
+      });
+
+      input.addEventListener("focus", () => {
+        if (!actual || actual.casilla !== casilla) seleccionar(casilla, actual ? actual.dir : "h");
+        input.select();
+      });
+
+      /* Escribir una letra y pasar a la siguiente casilla */
+      input.addEventListener("input", () => {
+        const letra = input.value.toUpperCase().replace(/[^A-ZÑ]/g, "").slice(-1);
+        input.value = letra;
+        revisar();
+        if (letra) mover(1);
+      });
+
+      input.addEventListener("keydown", event => {
+        if (event.key === "Backspace" && !input.value) {
+          const anterior = mover(-1);
+          if (anterior) anterior.input.value = "";
+          revisar();
+          event.preventDefault();
+          return;
+        }
+
+        const flechas = {
+          ArrowLeft:  [0, -1, "h"],
+          ArrowRight: [0, 1,  "h"],
+          ArrowUp:    [-1, 0, "v"],
+          ArrowDown:  [1, 0,  "v"]
+        };
+        if (flechas[event.key]) {
+          const [df, dc, dir] = flechas[event.key];
+          const vecina = casillas[(casilla.f + df) + "," + (casilla.c + dc)];
+          if (vecina) {
+            seleccionar(vecina, dir);
+            vecina.input.focus();
+          }
+          event.preventDefault();
+        }
+      });
+    });
+  </script>
 </body>
 </html>
