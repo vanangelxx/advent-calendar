@@ -5,35 +5,806 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Día 09 · Cantantes favoritos</title>
   <link rel="stylesheet" href="dias.css">
+
+  <style>
+    :root {
+      --cream: #F2E9D8;
+      --burgundy: #762E36;
+      --dark-red: #4B252A;
+      --green: #18372E;
+      --gold: #C9A76B;
+      --paper: #F8F0E2;
+    }
+
+    .template-heading {
+      margin-bottom: 18px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* ============ REPRODUCTOR ============ */
+
+    .player {
+      width: 100%;
+      margin: 0 0 30px;
+      padding: clamp(14px, 3vw, 26px);
+      border: 1px solid var(--gold);
+      background: rgba(248, 240, 226, 0.8);
+    }
+
+    .player-top {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: clamp(16px, 3vw, 30px);
+      align-items: center;
+    }
+
+    /* Portada: tu foto, y si no hay foto, un disco girando */
+    .cover {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, var(--dark-red), var(--green));
+    }
+
+    .cover img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover .vinyl-wrap {
+      height: 84%;
+      aspect-ratio: 1;
+    }
+
+    .cover .vinyl-label {
+      background-color: var(--gold);
+    }
+
+    .player-kicker {
+      margin: 0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #98736B;
+    }
+
+    .player-title {
+      margin: 4px 0 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 500;
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      line-height: 1;
+      color: var(--burgundy);
+    }
+
+    .player-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .player-sub {
+      margin: 0;
+      min-height: 1.5em;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.3rem;
+      line-height: 1.3;
+      color: var(--green);
+    }
+
+    .heart-btn {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--burgundy);
+      cursor: pointer;
+    }
+
+    .heart-btn svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform .2s ease, fill .2s ease;
+    }
+
+    .heart-btn[aria-pressed="true"] svg {
+      fill: currentColor;
+      transform: scale(1.1);
+    }
+
+    .listen {
+      display: inline-block;
+      margin-top: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--burgundy);
+    }
+
+    /* Barra: indica qué disco de la lista está seleccionado */
+    .progress {
+      margin-top: 14px;
+      padding: 8px 0 2px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .progress:focus-visible .progress-track {
+      outline: 2px dashed var(--burgundy);
+      outline-offset: 6px;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 4px;
+      background: rgba(75, 37, 42, 0.25);
+      border-radius: 2px;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0;
+      background: var(--burgundy);
+      border-radius: 2px;
+      transition: width .3s ease;
+    }
+
+    .progress-knob {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      background: var(--burgundy);
+      transition: left .3s ease;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      color: var(--dark-red);
+    }
+
+    /* Fila de filtros y botones */
+    .player-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 18px;
+      margin-top: 22px;
+    }
+
+    .player-bar.sin-chips {
+      justify-content: center;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(201, 167, 107, 0.3);
+      color: var(--dark-red);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .chip:hover {
+      background: rgba(201, 167, 107, 0.5);
+    }
+
+    .chip.active {
+      background: var(--burgundy);
+      color: var(--cream);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 1.5vw, 12px);
+    }
+
+    .ctrl {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      color: var(--dark-red);
+      cursor: pointer;
+      transition: transform .15s ease;
+    }
+
+    .ctrl:hover {
+      transform: scale(1.12);
+    }
+
+    .ctrl svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ctrl-play {
+      width: 56px;
+      height: 56px;
+      background: var(--burgundy);
+      color: var(--cream);
+    }
+
+    .ctrl-play svg {
+      fill: currentColor;
+      stroke: currentColor;
+      stroke-width: 1;
+    }
+
+    /* ============ DISCOS DE VINILO ============ */
+
+    .vinyl {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        conic-gradient(from 20deg,
+          rgba(255, 255, 255, 0) 0 8%,
+          rgba(255, 255, 255, 0.12) 14%,
+          rgba(255, 255, 255, 0) 22% 55%,
+          rgba(255, 255, 255, 0.09) 63%,
+          rgba(255, 255, 255, 0) 72%),
+        repeating-radial-gradient(circle at center, #1b1b1b 0 2px, #0a0a0a 2px 4px);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .vinyl-label {
+      position: absolute;
+      inset: 31%;
+      border-radius: 50%;
+      border: 2px solid #0a0a0a;
+      background: var(--burgundy) center / cover no-repeat;
+    }
+
+    .vinyl-label::after {
+      content: "";
+      position: absolute;
+      inset: 40%;
+      border-radius: 50%;
+      background: var(--cream);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .player.is-playing .cover .vinyl,
+    .record.is-playing .vinyl {
+      animation: spin 3.2s linear infinite;
+    }
+
+    .records {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 14px;
+    }
+
+    .record {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .record[hidden] {
+      display: none;
+    }
+
+    /* La foto ocupa 2/3 del ancho y el disco asoma por detrás */
+    .record-art {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+    }
+
+    .record-photo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 66.67%;
+      height: 100%;
+      overflow: hidden;
+      border: 1px solid rgba(118, 46, 54, 0.45);
+      background: linear-gradient(160deg, #F3C3BA, #E9A59A);
+      box-shadow: 0 3px 10px rgba(50, 30, 20, 0.2);
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+
+    /* Número: se ve mientras no hayas subido la foto */
+    .record-photo::before {
+      content: attr(data-n);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      color: var(--burgundy);
+    }
+
+    .record-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vinyl-slide {
+      position: absolute;
+      left: 33.33%;
+      top: 0;
+      z-index: 1;
+      width: 66.67%;
+      height: 100%;
+      transition: left .35s ease;
+    }
+
+    .record:hover .vinyl-slide,
+    .record:focus-visible .vinyl-slide,
+    .record.is-current .vinyl-slide {
+      left: 38%;
+    }
+
+    .record:focus-visible {
+      outline: none;
+    }
+
+    .record:focus-visible .record-photo,
+    .record.is-current .record-photo {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--gold), 0 4px 12px rgba(50, 30, 20, 0.28);
+    }
+
+    .record-name,
+    .record-song {
+      display: block;
+      width: 66.67%;
+      min-width: 0;
+    }
+
+    .record-name {
+      margin-top: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--burgundy);
+    }
+
+    .record-song {
+      margin-top: 2px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 1.2;
+      color: var(--green);
+    }
+
+    .record-name,
+    .record-song {
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    /* ============ PANTALLAS ============ */
+
+    @media (min-width: 560px) {
+      .records {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 34px 18px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .records {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 36px 16px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .player-top {
+        grid-template-columns: 1fr;
+      }
+
+      .player-bar {
+        justify-content: center;
+      }
+
+      .chips {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .player.is-playing .cover .vinyl,
+      .record.is-playing .vinyl {
+        animation: none;
+      }
+
+      .vinyl-slide,
+      .progress-fill,
+      .progress-knob {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 <body class="day-body day-body--template">
   <main class="day-frame day-template">
     <div class="template-content">
+
       <header class="template-heading">
         <p class="template-eyebrow">Día 09 · Adviento 2026</p>
-        <h1>Cantantes favoritos</h1>
-        <p class="template-intro">Añade artistas y canciones que quieras destacar.</p>
       </header>
-      <div class="template-sections">
-        <section class="template-card">
-          <h2>Artistas y canciones</h2>
-          <p>Escribe nombres de artistas, canciones o enlaces.</p>
-          <ol class="template-list">
-            <li><textarea class="template-input" aria-label="Artista o canción 1"></textarea></li>
-            <li><textarea class="template-input" aria-label="Artista o canción 2"></textarea></li>
-            <li><textarea class="template-input" aria-label="Artista o canción 3"></textarea></li>
-            <li><textarea class="template-input" aria-label="Artista o canción 4"></textarea></li>
-            <li><textarea class="template-input" aria-label="Artista o canción 5"></textarea></li>
-          </ol>
-        </section>
-        <section class="template-card">
-          <h2>Notas</h2>
-          <p>Completa aquí cualquier detalle adicional.</p>
-          <textarea class="template-input" aria-label="Notas sobre cantantes favoritos"></textarea>
-        </section>
-      </div>
+
+      <!-- REPRODUCTOR -->
+      <section class="player" id="player" aria-label="Playlist de cantantes favoritos">
+
+        <div class="player-top">
+
+          <div class="cover">
+            <div class="vinyl-wrap"><div class="vinyl"><span class="vinyl-label"></span></div></div>
+            <img src="../imagenes/cantantes-portada.jpg" alt="" onerror="this.remove()">
+          </div>
+
+          <div class="player-info">
+            <p class="player-kicker" id="kicker">Playlist</p>
+            <h1 class="player-title">Cantantes favoritos</h1>
+
+            <div class="player-sub-row">
+              <p class="player-sub" id="sub" aria-live="polite"></p>
+              <button class="heart-btn" id="heart" type="button" aria-pressed="false" aria-label="Me gusta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.8 1.1-1.1a5.5 5.5 0 0 0 0-7.7z"/></svg>
+              </button>
+            </div>
+
+            <a class="listen" id="listen" href="#" target="_blank" rel="noopener" hidden>▶ Escuchar</a>
+
+            <div class="progress" id="progress" role="slider" tabindex="0"
+                 aria-label="Disco seleccionado" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+              <div class="progress-track" id="track">
+                <div class="progress-fill" id="fill"></div>
+                <span class="progress-knob" id="knob"></span>
+              </div>
+            </div>
+            <div class="progress-labels" aria-hidden="true">
+              <span id="pos-now">00</span>
+              <span id="pos-total">00</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="player-bar" id="bar">
+          <div class="chips" id="chips"></div>
+
+          <div class="controls">
+            <button class="ctrl" id="btn-shuffle" type="button" aria-label="Disco aleatorio">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            </button>
+            <button class="ctrl" id="btn-prev" type="button" aria-label="Disco anterior">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button class="ctrl ctrl-play" id="btn-play" type="button" aria-label="Reproducir">
+              <svg id="icon-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+              <svg id="icon-pause" class="is-hidden" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+            </button>
+            <button class="ctrl" id="btn-next" type="button" aria-label="Disco siguiente">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- LOS 15 DISCOS (se crean solos desde el JavaScript) -->
+      <section class="records" id="records" aria-label="Cantantes y canciones"></section>
+
     </div>
   </main>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <script>
+    /* ============================================================
+       TUS DATOS: cambia los textos de cada disco
+       - artista:  el nombre (primera línea)
+       - cancion:  la canción favorita (segunda línea)
+       - grupo:    para los botones de filtro (bórralo en todos si no los quieres)
+       - enlace:   (opcional) enlace a la canción en Spotify, YouTube...
+       - foto / disco: (opcional) otra ruta de imagen distinta a la de por defecto
+       ============================================================ */
+
+    const SUBTITULO = "Con mis canciones favoritas";
+
+    const DISCOS = [
+      { artista: "Artista 1",  cancion: "Canción 1",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 2",  cancion: "Canción 2",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 3",  cancion: "Canción 3",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 4",  cancion: "Canción 4",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 5",  cancion: "Canción 5",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 6",  cancion: "Canción 6",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 7",  cancion: "Canción 7",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 8",  cancion: "Canción 8",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 9",  cancion: "Canción 9",  grupo: "Cantantes", enlace: "" },
+      { artista: "Artista 10", cancion: "Canción 10", grupo: "Cantantes", enlace: "" },
+      { artista: "Grupo 11",   cancion: "Canción 11", grupo: "Grupos",    enlace: "" },
+      { artista: "Grupo 12",   cancion: "Canción 12", grupo: "Grupos",    enlace: "" },
+      { artista: "Grupo 13",   cancion: "Canción 13", grupo: "Grupos",    enlace: "" },
+      { artista: "Grupo 14",   cancion: "Canción 14", grupo: "Grupos",    enlace: "" },
+      { artista: "Grupo 15",   cancion: "Canción 15", grupo: "Grupos",    enlace: "" }
+    ];
+
+    /* Carpeta de las imágenes. Por defecto:
+       foto del disco n:    cantante-n.jpg
+       etiqueta del disco n: cantante-n-disco.jpg  (la carátula, en el centro del vinilo) */
+    const BASE = "../imagenes/";
+
+    /* A partir de aquí no hace falta tocar nada */
+
+    const player = document.getElementById("player");
+    const recordsBox = document.getElementById("records");
+    const kicker = document.getElementById("kicker");
+    const sub = document.getElementById("sub");
+    const listen = document.getElementById("listen");
+    const progress = document.getElementById("progress");
+    const track = document.getElementById("track");
+    const fill = document.getElementById("fill");
+    const knob = document.getElementById("knob");
+    const posNow = document.getElementById("pos-now");
+    const posTotal = document.getElementById("pos-total");
+    const chipsBox = document.getElementById("chips");
+    const bar = document.getElementById("bar");
+    const playBtn = document.getElementById("btn-play");
+    const iconPlay = document.getElementById("icon-play");
+    const iconPause = document.getElementById("icon-pause");
+    const heart = document.getElementById("heart");
+
+    const nodes = [];
+    let current = null;     // disco seleccionado (posición en DISCOS)
+    let playing = false;    // el disco gira
+    let filtro = "Todos";
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    const pad = n => String(n).padStart(2, "0");
+
+    /* Crea los discos */
+    DISCOS.forEach((d, i) => {
+      const n = i + 1;
+
+      const btn = el("button", "record");
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", d.artista + ": " + d.cancion);
+
+      const art = el("span", "record-art");
+
+      const slide = el("span", "vinyl-slide");
+      const vinyl = el("span", "vinyl");
+      const label = el("span", "vinyl-label");
+      label.style.backgroundImage = 'url("' + (d.disco || BASE + "cantante-" + n + "-disco.jpg") + '")';
+      vinyl.appendChild(label);
+      slide.appendChild(vinyl);
+
+      const photo = el("span", "record-photo");
+      photo.dataset.n = pad(n);
+      const img = new Image();
+      img.alt = "";
+      img.src = d.foto || BASE + "cantante-" + n + ".jpg";
+      img.onerror = () => img.remove();
+      photo.appendChild(img);
+
+      art.append(slide, photo);
+      btn.append(art, el("span", "record-name", d.artista), el("span", "record-song", d.cancion));
+      btn.addEventListener("click", () => pick(i));
+
+      recordsBox.appendChild(btn);
+      nodes.push(btn);
+    });
+
+    /* Discos que se ven según el filtro */
+    function visible() {
+      return DISCOS.map((d, i) => i).filter(i => filtro === "Todos" || DISCOS[i].grupo === filtro);
+    }
+
+    function render() {
+      const vis = visible();
+
+      nodes.forEach((node, i) => {
+        const isCurrent = i === current;
+        node.hidden = !vis.includes(i);
+        node.classList.toggle("is-current", isCurrent);
+        node.classList.toggle("is-playing", isCurrent && playing);
+        node.setAttribute("aria-pressed", String(isCurrent));
+      });
+
+      player.classList.toggle("is-playing", playing);
+      playBtn.setAttribute("aria-label", playing ? "Pausar" : "Reproducir");
+      iconPlay.classList.toggle("is-hidden", playing);
+      iconPause.classList.toggle("is-hidden", !playing);
+
+      const total = vis.length;
+      const pos = current === null ? 0 : vis.indexOf(current) + 1;
+      const percent = total ? (pos / total) * 100 : 0;
+
+      fill.style.width = percent + "%";
+      knob.style.left = percent + "%";
+      posNow.textContent = pad(pos);
+      posTotal.textContent = pad(total);
+      progress.setAttribute("aria-valuemax", total);
+      progress.setAttribute("aria-valuenow", pos);
+
+      if (current === null) {
+        kicker.textContent = "Playlist";
+        sub.textContent = SUBTITULO;
+        listen.hidden = true;
+      } else {
+        const d = DISCOS[current];
+        kicker.textContent = playing ? "Sonando ahora" : "Seleccionado";
+        sub.textContent = d.cancion + " — " + d.artista;
+        if (d.enlace) {
+          listen.href = d.enlace;
+          listen.hidden = false;
+        } else {
+          listen.hidden = true;
+        }
+      }
+    }
+
+    /* Pulsar un disco: se selecciona y gira. Si ya estaba seleccionado, pausa o sigue */
+    function pick(i) {
+      if (current === i) {
+        playing = !playing;
+      } else {
+        current = i;
+        playing = true;
+      }
+      render();
+    }
+
+    function move(step) {
+      const vis = visible();
+      if (!vis.length) return;
+      let pos = current === null ? (step > 0 ? -1 : 0) : vis.indexOf(current);
+      pos = (pos + step + vis.length) % vis.length;
+      current = vis[pos];
+      playing = true;
+      render();
+    }
+
+    document.getElementById("btn-next").addEventListener("click", () => move(1));
+    document.getElementById("btn-prev").addEventListener("click", () => move(-1));
+
+    document.getElementById("btn-shuffle").addEventListener("click", () => {
+      const vis = visible().filter(i => i !== current);
+      if (!vis.length) return;
+      current = vis[Math.floor(Math.random() * vis.length)];
+      playing = true;
+      render();
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (current === null) {
+        move(1);
+      } else {
+        playing = !playing;
+        render();
+      }
+    });
+
+    heart.addEventListener("click", () => {
+      const on = heart.getAttribute("aria-pressed") !== "true";
+      heart.setAttribute("aria-pressed", String(on));
+    });
+
+    /* Barra: pulsar en ella elige un disco; también funciona con las flechas */
+    progress.addEventListener("click", event => {
+      const vis = visible();
+      if (!vis.length) return;
+      const rect = track.getBoundingClientRect();
+      const ratio = Math.min(0.999, Math.max(0, (event.clientX - rect.left) / rect.width));
+      current = vis[Math.floor(ratio * vis.length)];
+      playing = true;
+      render();
+    });
+
+    progress.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") { event.preventDefault(); move(1); }
+      if (event.key === "ArrowLeft" || event.key === "ArrowDown") { event.preventDefault(); move(-1); }
+    });
+
+    /* Botones de filtro: se crean solos con los grupos que pongas */
+    const grupos = [...new Set(DISCOS.map(d => d.grupo).filter(Boolean))];
+
+    if (grupos.length > 1) {
+      ["Todos", ...grupos].forEach(nombre => {
+        const chip = el("button", "chip" + (nombre === "Todos" ? " active" : ""), nombre);
+        chip.type = "button";
+        chip.addEventListener("click", () => {
+          filtro = nombre;
+          chipsBox.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+          if (current !== null && !visible().includes(current)) {
+            current = null;
+            playing = false;
+          }
+          render();
+        });
+        chipsBox.appendChild(chip);
+      });
+    } else {
+      chipsBox.classList.add("is-hidden");
+      bar.classList.add("sin-chips");
+    }
+
+    render();
+  </script>
 </body>
 </html>
