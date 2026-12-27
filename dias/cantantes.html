@@ -317,6 +317,24 @@
       aspect-ratio: 3 / 2;
     }
 
+    /* FONDO DIFUMINADO: rellena todo el rectángulo por detrás de la foto y del disco */
+    .record-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      border: 1px solid rgba(118, 46, 54, 0.25);
+      background: linear-gradient(135deg, rgba(118, 46, 54, 0.14), rgba(201, 167, 107, 0.32));
+      box-shadow: 0 3px 10px rgba(50, 30, 20, 0.15);
+    }
+
+    .record-bg-img {
+      position: absolute;
+      inset: -12%;                                   /* sobra un poco para que el difuminado no deje bordes */
+      background: center / cover no-repeat;
+      filter: blur(12px) saturate(1.15) brightness(0.92);   /* ← sube o baja el 12px para más o menos desenfoque */
+    }
+
     .record-photo {
       position: absolute;
       left: 0;
@@ -351,9 +369,10 @@
       display: block;
     }
 
+    /* El disco está algo más escondido y sale hasta el borde del rectángulo al pasar el ratón o al elegirlo */
     .vinyl-slide {
       position: absolute;
-      left: 33.33%;
+      left: 29%;
       top: 0;
       z-index: 1;
       width: 66.67%;
@@ -364,7 +383,7 @@
     .record:hover .vinyl-slide,
     .record:focus-visible .vinyl-slide,
     .record.is-current .vinyl-slide {
-      left: 38%;
+      left: 33.33%;
     }
 
     .record:focus-visible {
@@ -550,6 +569,12 @@
        La extensión puede ser jpg, jpeg, png o webp. El resto del nombre tiene que ser igual. */
     const BASE = "../imagenes/";
 
+    /* Imagen del fondo difuminado de cada disco:
+       "disco" = la carátula (cantante-n-disco)  ← la de ahora
+       "foto"  = la foto del cantante (cantante-n)
+       Si la elegida no existe, se usa la otra. */
+    const FONDO = "disco";
+
     /* Extensiones que se prueban solas (así da igual si tu foto es .jpg, .png, .webp...) */
     const EXTENSIONES = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG", "WEBP"];
 
@@ -566,6 +591,15 @@
       prueba.onload = () => alEncontrar(prueba.src);
       prueba.onerror = siguiente;
       siguiente();
+    }
+
+    /* Si has puesto una ruta concreta (foto / disco) la usa; si no, busca la de por defecto */
+    function cargarImagen(rutaExplicita, rutaBase, alEncontrar, alFallar) {
+      if (rutaExplicita) {
+        alEncontrar(rutaExplicita);
+      } else {
+        buscarImagen(rutaBase, alEncontrar, alFallar);
+      }
     }
 
     /* Portada del reproductor: cantantes-portada.(jpg/png/...) */
@@ -616,32 +650,48 @@
 
       const art = el("span", "record-art");
 
+      /* Fondo difuminado */
+      const bg = el("span", "record-bg");
+      const bgImg = el("span", "record-bg-img");
+      bg.appendChild(bgImg);
+
+      /* Disco */
       const slide = el("span", "vinyl-slide");
       const vinyl = el("span", "vinyl");
       const label = el("span", "vinyl-label");
-      if (d.disco) {
-        label.style.backgroundImage = 'url("' + d.disco + '")';
-      } else {
-        buscarImagen(BASE + "cantante-" + n + "-disco", src => {
-          label.style.backgroundImage = 'url("' + src + '")';
-        });
-      }
       vinyl.appendChild(label);
       slide.appendChild(vinyl);
 
+      /* Foto */
       const photo = el("span", "record-photo");
       photo.dataset.n = pad(n);
       const img = new Image();
       img.alt = "";
-      if (d.foto) {
-        img.src = d.foto;
-        img.onerror = () => img.remove();
-      } else {
-        buscarImagen(BASE + "cantante-" + n, src => { img.src = src; }, () => img.remove());
-      }
+      img.onerror = () => img.remove();
       photo.appendChild(img);
 
-      art.append(slide, photo);
+      /* Imágenes encontradas (carátula y foto) */
+      let srcDisco = null;
+      let srcFoto = null;
+
+      function ponerFondo() {
+        const src = FONDO === "foto" ? (srcFoto || srcDisco) : (srcDisco || srcFoto);
+        if (src) bgImg.style.backgroundImage = 'url("' + src + '")';
+      }
+
+      cargarImagen(d.disco, BASE + "cantante-" + n + "-disco", src => {
+        srcDisco = src;
+        label.style.backgroundImage = 'url("' + src + '")';
+        ponerFondo();
+      });
+
+      cargarImagen(d.foto, BASE + "cantante-" + n, src => {
+        srcFoto = src;
+        img.src = src;
+        ponerFondo();
+      }, () => img.remove());
+
+      art.append(bg, slide, photo);
       btn.append(art, el("span", "record-name", d.artista), el("span", "record-song", d.cancion));
       btn.addEventListener("click", () => pick(i));
 
