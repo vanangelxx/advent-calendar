@@ -3,41 +3,254 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Día 17 · Momentos de Erasmus</title>
+  <title>Día 17 · Mis deseos para ti</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500;1,600&family=DM+Sans:wght@500;600&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="dias.css">
+
+  <style>
+    /* Colores y letras del calendario (el segundo valor solo se usa si no existen en dias.css) */
+
+    .arbol-caja {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Sin recuadro: el árbol se corta por el borde de abajo del dibujo */
+    .lienzo {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bola { cursor: pointer; outline: none; }
+
+    .bola .golpe { fill: transparent; }
+
+    .bola .cuerpo {
+      stroke: rgba(0, 0, 0, .25);
+      stroke-width: 1.5;
+    }
+
+    .bola.abierta .cuerpo {
+      stroke: #fff;
+      stroke-width: 3;
+    }
+
+    .bola:focus-visible .cuerpo { stroke: var(--burgundy, #762E36); stroke-width: 4; }
+
+    .bola:hover { filter: brightness(1.08); }
+
+    .bola.balanceo {
+      animation: balanceo 1.3s ease-out;
+    }
+
+    @keyframes balanceo {
+      0%   { transform: rotate(0); }
+      15%  { transform: rotate(9deg); }
+      35%  { transform: rotate(-7deg); }
+      55%  { transform: rotate(4deg); }
+      75%  { transform: rotate(-2deg); }
+      100% { transform: rotate(0); }
+    }
+
+    .deseo {
+      min-height: 7.5em;
+      margin: 18px 0 0;
+      text-align: center;
+    }
+
+    .deseo .etiqueta {
+      display: block;
+      margin: 0 0 6px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--burgundy, #762E36);
+    }
+
+    .deseo .texto {
+      display: block;
+      margin: 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 24px;
+      font-style: italic;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--green, #18372E);
+    }
+
+    .deseo .vacio {
+      font-size: 20px;
+      font-weight: 500;
+      opacity: .8;
+    }
+
+    .deseo.nuevo { animation: aparece .45s ease; }
+
+    @keyframes aparece {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bola.balanceo, .deseo.nuevo { animation: none; }
+    }
+  </style>
 </head>
 <body class="day-body day-body--template">
   <main class="day-frame day-template">
     <div class="template-content">
+
       <header class="template-heading">
         <p class="template-eyebrow">Día 17 · Adviento 2026</p>
-        <h1>Momentos de Erasmus</h1>
-        <p class="template-intro">Añade recuerdos, fechas, lugares y fotos de esta etapa.</p>
+        <h1>Mis deseos para ti</h1>
+        <p class="template-intro">Toca cada bola del árbol para leer un deseo.</p>
       </header>
-      <div class="template-sections">
-        <section class="template-card">
-          <h2>Recuerdos</h2>
-          <p>Anota momentos o fechas que quieras conservar.</p>
-          <ol class="template-list">
-            <li><textarea class="template-input" aria-label="Recuerdo 1"></textarea></li>
-            <li><textarea class="template-input" aria-label="Recuerdo 2"></textarea></li>
-            <li><textarea class="template-input" aria-label="Recuerdo 3"></textarea></li>
-            <li><textarea class="template-input" aria-label="Recuerdo 4"></textarea></li>
-          </ol>
-        </section>
-        <section class="template-card">
-          <h2>Fotos</h2>
-          <p>Añade imágenes y pies de foto.</p>
-          <div class="template-photos">
-            <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 1"></textarea></figure>
-            <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 2"></textarea></figure>
-            <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 3"></textarea></figure>
-            <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 4"></textarea></figure>
+
+      <div class="arbol-zona">
+        <div class="arbol-caja">
+          <svg class="lienzo" id="lienzo" viewBox="0 0 400 440" role="group"
+               aria-label="Árbol de Navidad con cinco bolas, cada una con un deseo"></svg>
+
+          <div class="deseo" id="deseo" aria-live="polite">
+            <span class="texto vacio">Elige una bola…</span>
           </div>
-        </section>
+        </div>
       </div>
+
     </div>
   </main>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <script>
+    /* TUS 5 DESEOS: cambia los textos por los tuyos (son uno por cada bola, de arriba abajo) */
+    const DESEOS = [
+      "Que sigamos creciendo juntos, cada día un poquito más.",
+      "Que no nos falten viajes, risas ni planes improvisados.",
+      "Que cada abrazo nos dure un poco más que el anterior.",
+      "Que cumplamos todo lo que nos hemos prometido.",
+      "Que el año que viene me siga ilusionando contigo igual que hoy."
+    ];
+
+    /* Colores de las bolas */
+    const COLORES = ["#762E36", "#C9A76B", "#F2E9D8", "#A33B45", "#E8D3A2"];
+
+    /* A partir de aquí no hace falta tocar nada */
+
+    /* Posición de cada bola: [x, y, radio] */
+    const BOLAS = [
+      [172, 190, 19],
+      [232, 238, 19],
+      [150, 296, 21],
+      [252, 336, 21],
+      [196, 404, 23]
+    ];
+
+    const NS = "http://www.w3.org/2000/svg";
+    const lienzo = document.getElementById("lienzo");
+    const panel = document.getElementById("deseo");
+
+    function nodo(tipo, atributos, padre) {
+      const elemento = document.createElementNS(NS, tipo);
+      Object.entries(atributos || {}).forEach(([clave, valor]) => elemento.setAttribute(clave, valor));
+      if (padre) padre.appendChild(elemento);
+      return elemento;
+    }
+
+    /* Un piso del árbol: triángulo con el borde de abajo ondulado.
+       Los de abajo son más grandes y se salen del recuadro, por eso se ve el árbol cortado. */
+    function piso(cimaY, baseY, mitad, color) {
+      const ondas = 6;
+      const ancho = (mitad * 2) / ondas;
+      let d = `M200 ${cimaY} L${200 + mitad} ${baseY}`;
+      for (let i = 0; i < ondas; i++) {
+        const x = 200 + mitad - ancho * (i + 1);
+        d += ` Q${x + ancho / 2} ${baseY + 16} ${x} ${baseY}`;
+      }
+      d += " Z";
+      nodo("path", { d, fill: color, stroke: "#10261F", "stroke-width": 2, "stroke-linejoin": "round" }, lienzo);
+    }
+
+    /* Árbol: de abajo hacia arriba para que cada piso tape el principio del siguiente */
+    piso(225, 470, 185, "#18372E");
+    piso(160, 345, 140, "#1E4536");
+    piso(105, 250, 105, "#23503F");
+    piso(58, 165, 70, "#2A5E4A");
+
+    /* Guirnaldas doradas */
+    [
+      "M150 135 Q200 158 250 135",
+      "M128 205 Q200 237 272 205",
+      "M94 300 Q200 337 306 300",
+      "M68 400 Q200 442 332 400"
+    ].forEach(d => nodo("path", {
+      d, fill: "none", stroke: "#C9A76B", "stroke-width": 3,
+      "stroke-linecap": "round", "stroke-dasharray": "1 8"
+    }, lienzo));
+
+    /* Estrella de la punta */
+    const puntosEstrella = [];
+    for (let i = 0; i < 10; i++) {
+      const radio = i % 2 === 0 ? 24 : 10;
+      const angulo = -Math.PI / 2 + i * Math.PI / 5;
+      puntosEstrella.push((200 + radio * Math.cos(angulo)).toFixed(1) + "," + (40 + radio * Math.sin(angulo)).toFixed(1));
+    }
+    nodo("polygon", {
+      points: puntosEstrella.join(" "), fill: "#C9A76B", stroke: "#A8864A",
+      "stroke-width": 2, "stroke-linejoin": "round"
+    }, lienzo);
+
+    /* Las bolas */
+    const bolas = BOLAS.map(([x, y, r], i) => {
+      const grupo = nodo("g", {
+        class: "bola", tabindex: 0, role: "button",
+        "aria-label": `Bola ${i + 1}: leer deseo`
+      }, lienzo);
+      grupo.style.transformOrigin = `${x}px ${y - 34}px`;
+
+      nodo("line", { x1: x, y1: y - 34, x2: x, y2: y - r, stroke: "#C9A76B", "stroke-width": 1.8 }, grupo);
+      nodo("rect", { x: x - 5, y: y - r - 7, width: 10, height: 8, rx: 2, fill: "#C9A76B", stroke: "#A8864A" }, grupo);
+      nodo("circle", { class: "cuerpo", cx: x, cy: y, r, fill: COLORES[i % COLORES.length] }, grupo);
+      nodo("ellipse", { cx: x - r * .35, cy: y - r * .4, rx: r * .28, ry: r * .18, fill: "#fff", opacity: .45,
+                        transform: `rotate(-35 ${x - r * .35} ${y - r * .4})` }, grupo);
+      nodo("circle", { class: "golpe", cx: x, cy: y - 6, r: r + 14 }, grupo);
+
+      const abrir = () => {
+        bolas.forEach(b => b.classList.remove("balanceo"));
+        void grupo.getBoundingClientRect();
+        grupo.classList.add("balanceo", "abierta");
+        mostrar(i);
+      };
+      grupo.addEventListener("click", abrir);
+      grupo.addEventListener("keydown", evento => {
+        if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); abrir(); }
+      });
+      return grupo;
+    });
+
+    function mostrar(i) {
+      panel.replaceChildren();
+      const etiqueta = document.createElement("span");
+      etiqueta.className = "etiqueta";
+      etiqueta.textContent = `Deseo ${i + 1}`;
+      const texto = document.createElement("span");
+      texto.className = "texto";
+      texto.textContent = DESEOS[i] || "";
+      panel.append(etiqueta, texto);
+      panel.classList.remove("nuevo");
+      void panel.offsetWidth;
+      panel.classList.add("nuevo");
+    }
+  </script>
 </body>
 </html>
