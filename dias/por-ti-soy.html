@@ -4,23 +4,295 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Día 17 · Por ti es que soy</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="dias.css">
+
+  <style>
+    /* Colores y letras del calendario (el segundo valor solo se usa si no existen en dias.css) */
+
+    .puntos-caja {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .lienzo {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 8px;
+      background: var(--paper, #F8F0E2);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .lienzo .linea {
+      fill: none;
+      stroke: #C0161D;
+      stroke-width: 5;
+      stroke-linecap: round;
+    }
+
+    .lienzo .punto { fill: #1b1b1b; }
+    .lienzo .punto.hecho { fill: var(--burgundy, #762E36); }
+
+    .lienzo .numero {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 27px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      fill: var(--dark-red, #4B252A);
+    }
+
+    .lienzo .numero.hecho { fill: #9a7d6f; }
+
+    /* CORAZONES QUE CAEN AL TERMINAR */
+    .corazon {
+      position: fixed;
+      top: -30px;
+      z-index: 200;
+      pointer-events: none;
+      animation: caer linear forwards;
+    }
+
+    .corazon svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+
+    @keyframes caer {
+      to { transform: translate(var(--deriva), 110vh) rotate(var(--giro)); }
+    }
+
+    .estado {
+      min-height: 2.6em;
+      margin: 14px 0 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 21px;
+      line-height: 1.3;
+      text-align: center;
+      color: var(--green, #18372E);
+    }
+
+    .estado.final {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--burgundy, #762E36);
+    }
+
+    .reiniciar {
+      display: block;
+      margin: 8px auto 0;
+      padding: 8px 26px;
+      border: 1px solid var(--gold, #C9A76B);
+      border-radius: 30px;
+      background: #fff;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--burgundy, #762E36);
+      cursor: pointer;
+    }
+
+  </style>
 </head>
 <body class="day-body day-body--template">
   <main class="day-frame day-template">
     <div class="template-content">
+
       <header class="template-heading">
-        <p class="template-eyebrow">Día 17 · Adviento 2026</p>
-        <h1>Por ti es que soy</h1>
-        <p class="template-intro">Completa este espacio con el mensaje que quieras dedicar.</p>
+        <p class="template-eyebrow">Día 19 · Adviento 2026</p>
+        <h1>Conecta los puntitos</h1>
+        <p class="template-intro">Une los puntos en orden y descubre el mensaje.</p>
       </header>
+
       <section class="template-card">
-        <h2>Dedicatoria</h2>
-        <p>Escribe aquí tu texto.</p>
-        <textarea class="template-input template-input--large" aria-label="Dedicatoria"></textarea>
+        <div class="puntos-caja">
+          <svg class="lienzo" id="lienzo" viewBox="0 0 736 737" role="img"
+               aria-label="Une los puntos del 1 al 39 en orden pulsando cada uno"></svg>
+          <p class="estado" id="estado" aria-live="polite"></p>
+          <button type="button" class="reiniciar" id="reiniciar">Empezar de nuevo</button>
+        </div>
       </section>
+
     </div>
   </main>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <script>
+    /* MENSAJE QUE SALE AL TERMINAR: cámbialo por el tuyo */
+    const MENSAJE_FINAL = "¡Lo has descubierto! Te quiero muchísimo ♡";
+
+    /* PUNTOS: [x, y, desplazamiento del número en x, en y]. El orden es el número del punto. */
+    const PUNTOS = [
+      [57, 168, -14, -20],   // 1
+      [147, 77, 0, -27],     // 2
+      [82, 284, -2, 34],     // 3
+      [166, 214, 0, -27],    // 4
+      [188, 237, 8, 29],     // 5
+      [334, 104, 21, -2],    // 6
+      [296, 57, 2, -23],     // 7
+      [238, 201, 18, 15],    // 8
+      [257, 325, 0, 27],     // 9
+      [357, 185, 0, -25],    // 10
+      [390, 262, 12, -24],   // 11
+      [358, 319, 0, 27],     // 12
+      [315, 283, -10, 24],   // 13
+      [392, 182, 8, -26],    // 14
+      [433, 180, 19, -24],   // 15
+      [437, 293, 0, 27],     // 16
+      [503, 187, 11, -25],   // 17
+      [655, 205, 25, -2],    // 18
+      [596, 136, 2, -26],    // 19
+      [520, 230, 28, -2],    // 20
+      [578, 325, 3, 27],     // 21
+      [665, 270, 28, 2],     // 22
+      [112, 443, -32, 19],   // 23
+      [155, 404, 0, -29],    // 24
+      [178, 503, -3, 24],    // 25
+      [246, 407, 0, -20],    // 26
+      [250, 580, -4, 26],    // 27
+      [170, 670, 2, 32],     // 28
+      [97, 605, -20, -17],   // 29
+      [343, 432, 5, -28],    // 30
+      [380, 503, 22, -18],   // 31
+      [333, 566, 3, 30],     // 32
+      [277, 470, 1, -26],    // 33
+      [426, 447, 0, -23],    // 34
+      [452, 552, 1, 26],     // 35
+      [525, 507, 23, -28],   // 36
+      [521, 418, -1, -22],   // 37
+      [543, 570, 5, 30],     // 38
+      [616, 538, 12, -31]    // 39
+    ];
+
+    /* PUNTOS DONDE EMPIEZA UN TRAZO NUEVO (no se une con el punto anterior).
+       Aquí el 23, que es donde empieza la segunda palabra. */
+    const NUEVO_TRAZO = [23];
+
+    /* A partir de aquí no hace falta tocar nada */
+
+    const NS = "http://www.w3.org/2000/svg";
+    const lienzo = document.getElementById("lienzo");
+    const estado = document.getElementById("estado");
+    const AJUSTE = 40;   // distancia máxima (en el dibujo) para contar un toque como "ese punto"
+
+    const capaLineas = document.createElementNS(NS, "g");
+    const capaPuntos = document.createElementNS(NS, "g");
+    lienzo.append(capaLineas, capaPuntos);
+
+    function nodo(tipo, atributos) {
+      const elemento = document.createElementNS(NS, tipo);
+      Object.entries(atributos).forEach(([clave, valor]) => elemento.setAttribute(clave, valor));
+      return elemento;
+    }
+
+    const puntos = PUNTOS.map(([x, y, dx, dy], i) => {
+      const circulo = nodo("circle", { class: "punto", cx: x, cy: y, r: 7 });
+      const numero = nodo("text", { class: "numero", x: x + dx, y: y + dy });
+      numero.textContent = i + 1;
+      capaPuntos.append(circulo, numero);
+      return { x, y, circulo, numero };
+    });
+
+    let siguiente = 0;   // posición del próximo punto que hay que pulsar
+
+    function mostrarEstado() {
+      estado.classList.remove("final");
+      if (siguiente >= puntos.length) {
+        estado.textContent = MENSAJE_FINAL;
+        estado.classList.add("final");
+      } else if (siguiente === 0) {
+        estado.textContent = "Empieza por el punto 1.";
+      } else {
+        estado.textContent = `Ahora, el punto ${siguiente + 1}.`;
+      }
+    }
+
+    function dibujarLinea(desde, hasta) {
+      const linea = nodo("line", { class: "linea", x1: desde.x, y1: desde.y, x2: hasta.x, y2: hasta.y });
+      capaLineas.appendChild(linea);
+      const largo = Math.hypot(hasta.x - desde.x, hasta.y - desde.y);
+      if (linea.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        linea.style.strokeDasharray = largo;
+        linea.animate([{ strokeDashoffset: largo }, { strokeDashoffset: 0 }], { duration: 280, easing: "ease-out" });
+      }
+    }
+
+    /* Corazoncitos pequeños que caen por toda la pantalla */
+    function lloverCorazones() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const colores = ["#762E36", "#C0161D", "#E8798B", "#F7B8A8", "#C9A76B"];
+      const forma = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.8-7.8 1.1-1.1a5.5 5.5 0 0 0 0-7.7z"/></svg>';
+
+      for (let i = 0; i < 90; i++) {
+        const corazon = document.createElement("span");
+        const tamano = 9 + Math.random() * 10;
+        corazon.className = "corazon";
+        corazon.innerHTML = forma;
+        corazon.style.width = corazon.style.height = tamano + "px";
+        corazon.style.left = Math.random() * 100 + "vw";
+        corazon.style.color = colores[i % colores.length];
+        corazon.style.setProperty("--deriva", (Math.random() * 160 - 80) + "px");
+        corazon.style.setProperty("--giro", (Math.random() * 600 - 300) + "deg");
+        corazon.style.animationDuration = 2.8 + Math.random() * 2.4 + "s";
+        corazon.style.animationDelay = Math.random() * 1.2 + "s";
+        corazon.addEventListener("animationend", () => corazon.remove());
+        document.body.appendChild(corazon);
+      }
+    }
+
+    function acertar() {
+      const actual = puntos[siguiente];
+      actual.circulo.classList.add("hecho");
+      actual.numero.classList.add("hecho");
+      if (siguiente > 0 && !NUEVO_TRAZO.includes(siguiente + 1)) dibujarLinea(puntos[siguiente - 1], actual);
+      siguiente++;
+      mostrarEstado();
+      if (siguiente >= puntos.length) lloverCorazones();
+    }
+
+    lienzo.addEventListener("pointerdown", evento => {
+      if (siguiente >= puntos.length) return;
+
+      const caja = lienzo.getBoundingClientRect();
+      const x = (evento.clientX - caja.left) * 736 / caja.width;
+      const y = (evento.clientY - caja.top) * 737 / caja.height;
+
+      /* El punto más cercano al toque */
+      let cercano = -1;
+      let distancia = AJUSTE;
+      puntos.forEach((punto, i) => {
+        const d = Math.hypot(punto.x - x, punto.y - y);
+        if (d < distancia) { distancia = d; cercano = i; }
+      });
+
+      if (cercano === siguiente) {
+        acertar();
+      } else if (cercano !== -1 && cercano > siguiente) {
+        estado.textContent = `Todavía no: busca el punto ${siguiente + 1}.`;
+      }
+    });
+
+    document.getElementById("reiniciar").addEventListener("click", () => {
+      capaLineas.replaceChildren();
+      puntos.forEach(p => {
+        p.circulo.classList.remove("hecho");
+        p.numero.classList.remove("hecho");
+      });
+      siguiente = 0;
+      mostrarEstado();
+    });
+
+    mostrarEstado();
+  </script>
 </body>
 </html>
