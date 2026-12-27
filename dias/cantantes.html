@@ -452,9 +452,8 @@
 
         <div class="player-top">
 
-          <div class="cover">
+          <div class="cover" id="cover">
             <div class="vinyl-wrap"><div class="vinyl"><span class="vinyl-label"></span></div></div>
-            <img src="../imagenes/cantantes-portada.jpg" alt="" onerror="this.remove()">
           </div>
 
           <div class="player-info">
@@ -547,10 +546,35 @@
 
     /* Carpeta de las imágenes. Por defecto:
        foto del disco n:     cantante-n.jpg
-       etiqueta del disco n: cantante-n-disco.jpg  (la carátula, en el centro del vinilo) */
+       etiqueta del disco n: cantante-n-disco.jpg  (la carátula, en el centro del vinilo)
+       La extensión puede ser jpg, jpeg, png o webp. El resto del nombre tiene que ser igual. */
     const BASE = "../imagenes/";
 
+    /* Extensiones que se prueban solas (así da igual si tu foto es .jpg, .png, .webp...) */
+    const EXTENSIONES = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG", "WEBP"];
+
     /* A partir de aquí no hace falta tocar nada */
+
+    /* Busca "ruta + extensión" probando cada extensión hasta que una existe */
+    function buscarImagen(ruta, alEncontrar, alFallar) {
+      let i = 0;
+      const prueba = new Image();
+      function siguiente() {
+        if (i >= EXTENSIONES.length) { if (alFallar) alFallar(); return; }
+        prueba.src = ruta + "." + EXTENSIONES[i++];
+      }
+      prueba.onload = () => alEncontrar(prueba.src);
+      prueba.onerror = siguiente;
+      siguiente();
+    }
+
+    /* Portada del reproductor: cantantes-portada.(jpg/png/...) */
+    buscarImagen(BASE + "cantantes-portada", src => {
+      const img = new Image();
+      img.alt = "";
+      img.src = src;
+      document.getElementById("cover").appendChild(img);
+    });
 
     const player = document.getElementById("player");
     const recordsBox = document.getElementById("records");
@@ -595,7 +619,13 @@
       const slide = el("span", "vinyl-slide");
       const vinyl = el("span", "vinyl");
       const label = el("span", "vinyl-label");
-      label.style.backgroundImage = 'url("' + (d.disco || BASE + "cantante-" + n + "-disco.jpg") + '")';
+      if (d.disco) {
+        label.style.backgroundImage = 'url("' + d.disco + '")';
+      } else {
+        buscarImagen(BASE + "cantante-" + n + "-disco", src => {
+          label.style.backgroundImage = 'url("' + src + '")';
+        });
+      }
       vinyl.appendChild(label);
       slide.appendChild(vinyl);
 
@@ -603,8 +633,12 @@
       photo.dataset.n = pad(n);
       const img = new Image();
       img.alt = "";
-      img.src = d.foto || BASE + "cantante-" + n + ".jpg";
-      img.onerror = () => img.remove();
+      if (d.foto) {
+        img.src = d.foto;
+        img.onerror = () => img.remove();
+      } else {
+        buscarImagen(BASE + "cantante-" + n, src => { img.src = src; }, () => img.remove());
+      }
       photo.appendChild(img);
 
       art.append(slide, photo);
