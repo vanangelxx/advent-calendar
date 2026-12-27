@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Día 23 · Calenario de adviento</title>
+  <title>Día 23 · Fotos especiales</title>
   <link rel="stylesheet" href="dias.css">
   <style>
     .orla { box-sizing: border-box; width: min(94vw, 900px); margin: 24px auto 88px; padding: clamp(12px, 3vw, 36px);
@@ -38,7 +38,7 @@
   <main class="orla">
     <header class="template-heading">
       <p class="template-eyebrow">Día 23 · Adviento 2026</p>
-      <h1>Un cachito de mi</h1>
+      <h1>Fotos especiales</h1>
     </header>
     <div id="galeria"></div>
   </main>
@@ -54,7 +54,7 @@
   <script>
     // Cambia aquí la ruta y el título de cada foto
     const fotos = Array.from({ length: 22 }, (_, i) => ({
-      src: `fotos/${i + 1}.jpg`,
+      src: `../imagenes/${i + 1}.jpg`,
       fecha: 2005 + i,
       titulo: `Título de la foto ${i + 1}`
     }));
