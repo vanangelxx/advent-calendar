@@ -180,6 +180,28 @@
     .d8 .extremo { background: repeating-linear-gradient(90deg, #C9A76B 0 4px, transparent 4px 9px); }
     .d8 .etiqueta { border-top: 2px solid #C9A76B; border-bottom: 2px solid #C9A76B; }
 
+    .boton-playlist-caja {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .boton-playlist {
+      display: inline-block;
+      padding: 12px 34px;
+      border: 1px solid var(--burgundy, #762E36);
+      border-radius: 30px;
+      background: var(--burgundy, #762E36);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      transition: transform .2s ease;
+    }
+
+    .boton-playlist:hover,
+    .boton-playlist:focus-visible { transform: scale(1.05); }
+
     .aviso-casetes {
       margin: 12px 0 0;
       font-family: "Cormorant Garamond", serif;
@@ -205,6 +227,10 @@
           <div class="pila" id="pila"></div>
         </div>
         <p class="aviso-casetes" id="aviso" hidden>Toca un casete para escuchar la canción.</p>
+
+        <div class="boton-playlist-caja" id="caja-playlist" hidden>
+          <a class="boton-playlist" id="boton-playlist" href="#" target="_blank" rel="noopener">▶&#xFE0E; Escuchar toda la playlist</a>
+        </div>
       </section>
 
     </div>
@@ -226,6 +252,9 @@
       { titulo: "M.A.I.", artista: "Milo j", enlace: "https://open.spotify.com/intl-es/track/35ttE4t8lQZA2vuCYDg4G7?si=8980c9a20dfb4d74" },
       { titulo: "Coming up roses", artista: "Harry styles", enlace: "https://open.spotify.com/intl-es/track/0QPdjsMOUhwouq1NS3HwfQ?si=7b3ddd41058d4f54" }
     ];
+
+    /* ENLACE DE TODA LA PLAYLIST (Spotify). Si lo dejas vacío, el botón no aparece. */
+    const PLAYLIST = "https://open.spotify.com/playlist/0Wh2ISpFEIczWrBy1PulbE?si=W1J4qlyHTua4VK2Wdz1ypw";
 
     /* A partir de aquí no hace falta tocar nada */
 
@@ -265,6 +294,11 @@
       casete.appendChild(cuerpo);
       pila.appendChild(casete);
     });
+
+    if (PLAYLIST) {
+      document.getElementById("boton-playlist").href = PLAYLIST;
+      document.getElementById("caja-playlist").hidden = false;
+    }
 
     if (CASETES.some(c => c.enlace)) document.getElementById("aviso").hidden = false;
   </script>
