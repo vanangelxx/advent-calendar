@@ -41,7 +41,11 @@
       align-items: center;
     }
 
-    /* Portada: tu foto, y si no hay foto, un disco girando */
+    /* Zona de arriba: de atrás hacia delante
+       1. degradado base
+       2. fondo difuminado de la canción seleccionada
+       3. disco girando
+       4. portada fija (solo se ve cuando no hay ninguna canción seleccionada) */
     .cover {
       position: relative;
       display: flex;
@@ -53,22 +57,46 @@
       background: linear-gradient(135deg, var(--dark-red), var(--green));
     }
 
-    .cover img {
+    .cover-blur {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+      inset: -15%;                 /* sobra un poco para que el difuminado no deje bordes */
+      z-index: 1;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      filter: blur(22px) saturate(1.25) brightness(0.88);   /* ← cambia el 22px para más o menos desenfoque */
+      opacity: 0;
+      transition: opacity .7s ease;
+    }
+
+    .cover-blur.on {
+      opacity: 1;
     }
 
     .cover .vinyl-wrap {
+      position: relative;
+      z-index: 2;
       height: 84%;
       aspect-ratio: 1;
     }
 
     .cover .vinyl-label {
       background-color: var(--gold);
+    }
+
+    .cover .cover-portada {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity .6s ease;
+    }
+
+    .cover.has-song .cover-portada {
+      opacity: 0;
     }
 
     .player-kicker {
@@ -309,7 +337,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* La foto ocupa 2/3 del ancho y el disco asoma por detrás */
+    /* La carátula ocupa 2/3 del ancho y el disco asoma por detrás */
     .record-art {
       position: relative;
       display: block;
@@ -317,25 +345,7 @@
       aspect-ratio: 3 / 2;
     }
 
-    /* FONDO DIFUMINADO: rellena todo el rectángulo por detrás de la foto y del disco */
-    .record-bg {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      border: 1px solid rgba(118, 46, 54, 0.25);
-      background: linear-gradient(135deg, rgba(118, 46, 54, 0.14), rgba(201, 167, 107, 0.32));
-      box-shadow: 0 3px 10px rgba(50, 30, 20, 0.15);
-    }
-
-    .record-bg-img {
-      position: absolute;
-      inset: -12%;                                   /* sobra un poco para que el difuminado no deje bordes */
-      background: center / cover no-repeat;
-      filter: blur(12px) saturate(1.15) brightness(0.92);   /* ← sube o baja el 12px para más o menos desenfoque */
-    }
-
-    .record-photo {
+    .record-cover {
       position: absolute;
       left: 0;
       top: 0;
@@ -352,15 +362,15 @@
       transition: box-shadow .2s ease, border-color .2s ease;
     }
 
-    /* Número: se ve mientras no hayas subido la foto */
-    .record-photo::before {
+    /* Número: se ve mientras no hayas subido la carátula */
+    .record-cover::before {
       content: attr(data-n);
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.6rem;
       color: var(--burgundy);
     }
 
-    .record-photo img {
+    .record-cover img {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -369,10 +379,9 @@
       display: block;
     }
 
-    /* El disco está algo más escondido y sale hasta el borde del rectángulo al pasar el ratón o al elegirlo */
     .vinyl-slide {
       position: absolute;
-      left: 29%;
+      left: 33.33%;
       top: 0;
       z-index: 1;
       width: 66.67%;
@@ -383,15 +392,15 @@
     .record:hover .vinyl-slide,
     .record:focus-visible .vinyl-slide,
     .record.is-current .vinyl-slide {
-      left: 33.33%;
+      left: 38%;
     }
 
     .record:focus-visible {
       outline: none;
     }
 
-    .record:focus-visible .record-photo,
-    .record.is-current .record-photo {
+    .record:focus-visible .record-cover,
+    .record.is-current .record-cover {
       border-color: var(--gold);
       box-shadow: 0 0 0 2px var(--gold), 0 4px 12px rgba(50, 30, 20, 0.28);
     }
@@ -452,7 +461,9 @@
 
       .vinyl-slide,
       .progress-fill,
-      .progress-knob {
+      .progress-knob,
+      .cover-blur,
+      .cover .cover-portada {
         transition: none;
       }
     }
@@ -472,6 +483,8 @@
         <div class="player-top">
 
           <div class="cover" id="cover">
+            <span class="cover-blur" id="blur-a"></span>
+            <span class="cover-blur" id="blur-b"></span>
             <div class="vinyl-wrap"><div class="vinyl"><span class="vinyl-label"></span></div></div>
           </div>
 
@@ -523,7 +536,7 @@
 
       </section>
 
-      <!-- LOS 15 DISCOS (se crean solos desde el JavaScript) -->
+      <!-- LOS DISCOS (se crean solos desde el JavaScript) -->
       <section class="records" id="records" aria-label="Cantantes y canciones"></section>
 
     </div>
@@ -537,7 +550,8 @@
        - artista:  el nombre (primera línea)
        - cancion:  la canción favorita (segunda línea)
        - enlace:   (opcional) enlace a la canción en Spotify, YouTube...
-       - foto / disco: (opcional) otra ruta de imagen distinta a la de por defecto
+       - disco:    (opcional) ruta de la carátula, si no usas el nombre por defecto
+       - foto:     (opcional) imagen de repuesto, solo se usa si no hay carátula
 
        Puedes borrar líneas para tener menos discos (por ejemplo 10) o añadir más:
        la cuadrícula se adapta sola.
@@ -564,52 +578,23 @@
     ];
 
     /* Carpeta de las imágenes. Por defecto:
-       foto del disco n:     cantante-n.jpg
-       etiqueta del disco n: cantante-n-disco.jpg  (la carátula, en el centro del vinilo)
+       carátula del disco n:  cantante-n-disco   (es la que se ve en la lista y en el fondo de arriba)
+       imagen de repuesto:    cantante-n          (solo si no existe la carátula)
        La extensión puede ser jpg, jpeg, png o webp. El resto del nombre tiene que ser igual. */
     const BASE = "../imagenes/";
 
-    /* Imagen del fondo difuminado de cada disco:
-       "disco" = la carátula (cantante-n-disco)  ← la de ahora
-       "foto"  = la foto del cantante (cantante-n)
-       Si la elegida no existe, se usa la otra. */
-    const FONDO = "disco";
+    /* ¿Quieres también la carátula en el centro del vinilo que asoma en la lista?
+       false = el centro del vinilo va liso (solo se ve la carátula grande)
+       true  = el centro del vinilo lleva la carátula pequeña */
+    const CARATULA_EN_EL_DISCO = false;
 
-    /* Extensiones que se prueban solas (así da igual si tu foto es .jpg, .png, .webp...) */
+    /* Extensiones que se prueban solas (así da igual si tu imagen es .jpg, .png, .webp...) */
     const EXTENSIONES = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG", "WEBP"];
 
     /* A partir de aquí no hace falta tocar nada */
 
-    /* Busca "ruta + extensión" probando cada extensión hasta que una existe */
-    function buscarImagen(ruta, alEncontrar, alFallar) {
-      let i = 0;
-      const prueba = new Image();
-      function siguiente() {
-        if (i >= EXTENSIONES.length) { if (alFallar) alFallar(); return; }
-        prueba.src = ruta + "." + EXTENSIONES[i++];
-      }
-      prueba.onload = () => alEncontrar(prueba.src);
-      prueba.onerror = siguiente;
-      siguiente();
-    }
-
-    /* Si has puesto una ruta concreta (foto / disco) la usa; si no, busca la de por defecto */
-    function cargarImagen(rutaExplicita, rutaBase, alEncontrar, alFallar) {
-      if (rutaExplicita) {
-        alEncontrar(rutaExplicita);
-      } else {
-        buscarImagen(rutaBase, alEncontrar, alFallar);
-      }
-    }
-
-    /* Portada del reproductor: cantantes-portada.(jpg/png/...) */
-    buscarImagen(BASE + "cantantes-portada", src => {
-      const img = new Image();
-      img.alt = "";
-      img.src = src;
-      document.getElementById("cover").appendChild(img);
-    });
-
+    const cover = document.getElementById("cover");
+    const capas = [document.getElementById("blur-a"), document.getElementById("blur-b")];
     const player = document.getElementById("player");
     const recordsBox = document.getElementById("records");
     const kicker = document.getElementById("kicker");
@@ -627,8 +612,41 @@
     const heart = document.getElementById("heart");
 
     const nodes = [];
+    const imagenes = [];    // carátula (o imagen de repuesto) encontrada de cada disco
     let current = null;     // disco seleccionado (posición en DISCOS)
     let playing = false;    // el disco gira
+    let fondoActual = null; // imagen que se ve ahora difuminada arriba
+    let capaActiva = 0;
+
+    /* Busca "ruta + extensión" probando cada extensión hasta que una existe */
+    function buscarImagen(ruta, alEncontrar, alFallar) {
+      let i = 0;
+      const prueba = new Image();
+      function siguiente() {
+        if (i >= EXTENSIONES.length) { if (alFallar) alFallar(); return; }
+        prueba.src = ruta + "." + EXTENSIONES[i++];
+      }
+      prueba.onload = () => alEncontrar(prueba.src);
+      prueba.onerror = siguiente;
+      siguiente();
+    }
+
+    /* Devuelve la ruta explícita si la hay; si no, la busca. Si no existe, devuelve null */
+    function encontrar(rutaExplicita, rutaBase) {
+      return new Promise(resolve => {
+        if (rutaExplicita) { resolve(rutaExplicita); return; }
+        buscarImagen(rutaBase, src => resolve(src), () => resolve(null));
+      });
+    }
+
+    /* Portada fija de arriba: cantantes-portada.(jpg/png/...). Solo se ve cuando no hay canción seleccionada */
+    buscarImagen(BASE + "cantantes-portada", src => {
+      const img = new Image();
+      img.alt = "";
+      img.className = "cover-portada";
+      img.src = src;
+      cover.appendChild(img);
+    });
 
     function el(tag, className, text) {
       const node = document.createElement(tag);
@@ -638,6 +656,28 @@
     }
 
     const pad = n => String(n).padStart(2, "0");
+
+    /* Fondo difuminado de arriba: la carátula de la canción seleccionada */
+    function actualizarFondo() {
+      const src = current === null ? null : (imagenes[current] || null);
+
+      cover.classList.toggle("has-song", !!src);
+
+      if (src === fondoActual) return;
+      fondoActual = src;
+
+      if (!src) {
+        capas.forEach(capa => capa.classList.remove("on"));
+        return;
+      }
+
+      capaActiva = 1 - capaActiva;
+      const nueva = capas[capaActiva];
+      const vieja = capas[1 - capaActiva];
+      nueva.style.backgroundImage = 'url("' + src + '")';
+      nueva.classList.add("on");
+      vieja.classList.remove("on");
+    }
 
     /* Crea los discos */
     DISCOS.forEach((d, i) => {
@@ -650,48 +690,36 @@
 
       const art = el("span", "record-art");
 
-      /* Fondo difuminado */
-      const bg = el("span", "record-bg");
-      const bgImg = el("span", "record-bg-img");
-      bg.appendChild(bgImg);
-
-      /* Disco */
+      /* Disco de vinilo (asoma por detrás) */
       const slide = el("span", "vinyl-slide");
       const vinyl = el("span", "vinyl");
       const label = el("span", "vinyl-label");
       vinyl.appendChild(label);
       slide.appendChild(vinyl);
 
-      /* Foto */
-      const photo = el("span", "record-photo");
-      photo.dataset.n = pad(n);
+      /* Carátula del álbum */
+      const portada = el("span", "record-cover");
+      portada.dataset.n = pad(n);
       const img = new Image();
       img.alt = "";
       img.onerror = () => img.remove();
-      photo.appendChild(img);
+      portada.appendChild(img);
 
-      /* Imágenes encontradas (carátula y foto) */
-      let srcDisco = null;
-      let srcFoto = null;
+      /* Primero busca la carátula; si no existe, usa la imagen de repuesto */
+      encontrar(d.disco, BASE + "cantante-" + n + "-disco")
+        .then(src => src || encontrar(d.foto, BASE + "cantante-" + n))
+        .then(src => {
+          imagenes[i] = src;
+          if (src) {
+            img.src = src;
+            if (CARATULA_EN_EL_DISCO) label.style.backgroundImage = 'url("' + src + '")';
+          } else {
+            img.remove();
+          }
+          if (current === i) actualizarFondo();
+        });
 
-      function ponerFondo() {
-        const src = FONDO === "foto" ? (srcFoto || srcDisco) : (srcDisco || srcFoto);
-        if (src) bgImg.style.backgroundImage = 'url("' + src + '")';
-      }
-
-      cargarImagen(d.disco, BASE + "cantante-" + n + "-disco", src => {
-        srcDisco = src;
-        label.style.backgroundImage = 'url("' + src + '")';
-        ponerFondo();
-      });
-
-      cargarImagen(d.foto, BASE + "cantante-" + n, src => {
-        srcFoto = src;
-        img.src = src;
-        ponerFondo();
-      }, () => img.remove());
-
-      art.append(bg, slide, photo);
+      art.append(slide, portada);
       btn.append(art, el("span", "record-name", d.artista), el("span", "record-song", d.cancion));
       btn.addEventListener("click", () => pick(i));
 
@@ -738,6 +766,8 @@
           listen.hidden = true;
         }
       }
+
+      actualizarFondo();
     }
 
     /* Pulsar un disco: se selecciona y gira. Si ya estaba seleccionado, pausa o sigue */
