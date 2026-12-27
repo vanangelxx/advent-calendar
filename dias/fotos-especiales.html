@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Día 23 · Fotos especiales</title>
+  <title>Día 23 · Calenario de adviento</title>
   <link rel="stylesheet" href="dias.css">
   <style>
     .orla { box-sizing: border-box; width: min(94vw, 900px); margin: 24px auto 88px; padding: clamp(12px, 3vw, 36px);
@@ -12,6 +12,16 @@
     @media (min-width: 700px) { #galeria { grid-template-columns: repeat(7, 1fr); gap: 14px; } }
     .orla-foto { width: 100%; min-width: 0; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; cursor: pointer;
       border: 2px solid var(--gold, #C9A76B); border-radius: 0; background: var(--cream, #F2E9D8); color: var(--burgundy, #762E36); font: inherit; }
+    .orla-item { margin: 0; min-width: 0; }
+    .orla-item figcaption { margin-top: 6px; color: var(--green, #18372E); font: 600 1.1rem 'Cormorant Garamond', serif; }
+    .visor.sin-foto img { display: none; }
+    .visor.sin-foto::before { content: "Foto pendiente"; display: grid; place-items: center; width: min(70vw, 360px);
+      aspect-ratio: 3 / 4; margin: 0 auto; border: 2px dashed var(--gold, #C9A76B); }
+    .orla-item:last-child { grid-column: 1 / -1; justify-self: center; width: calc((100% - 20px) / 3); }
+    @media (min-width: 700px) { .orla-item:last-child { width: calc((100% - 84px) / 7); } }
+    .orla-item:last-child .orla-foto { border: 6px double var(--burgundy, #762E36); padding: 4px;
+      box-shadow: 0 0 0 3px var(--gold, #C9A76B); }
+    .orla-item:last-child { margin-top: 8px; }
     .orla-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .orla-foto:hover, .orla-foto:focus-visible { outline: 3px solid var(--burgundy, #762E36); outline-offset: 2px; }
     .visor { border: 0; border-radius: 6px; padding: 16px; max-width: 92vw; text-align: center;
@@ -28,7 +38,7 @@
   <main class="orla">
     <header class="template-heading">
       <p class="template-eyebrow">Día 23 · Adviento 2026</p>
-      <h1>Fotos especiales</h1>
+      <h1>Un cachito de mi</h1>
     </header>
     <div id="galeria"></div>
   </main>
@@ -43,8 +53,9 @@
 
   <script>
     // Cambia aquí la ruta y el título de cada foto
-    const fotos = Array.from({ length: 21 }, (_, i) => ({
+    const fotos = Array.from({ length: 22 }, (_, i) => ({
       src: `fotos/${i + 1}.jpg`,
+      fecha: 2005 + i,
       titulo: `Título de la foto ${i + 1}`
     }));
 
@@ -62,17 +73,25 @@
       const img = document.createElement('img');
       img.src = foto.src;
       img.alt = foto.titulo;
-      img.onerror = () => { boton.textContent = i + 1; boton.disabled = true; };
+      img.onerror = () => { boton.textContent = i + 1; };
 
       boton.appendChild(img);
       boton.onclick = () => {
+        visor.classList.remove('sin-foto');
         visorImg.src = foto.src;
         visorImg.alt = foto.titulo;
-        visorTitulo.textContent = foto.titulo;
+        visorTitulo.textContent = `${foto.titulo} · ${foto.fecha}`;
         visor.showModal();
       };
-      galeria.appendChild(boton);
+      const figura = document.createElement('figure');
+      figura.className = 'orla-item';
+      const pie = document.createElement('figcaption');
+      pie.textContent = foto.fecha;
+      figura.append(boton, pie);
+      galeria.appendChild(figura);
     });
+
+    visorImg.onerror = () => visor.classList.add('sin-foto');
 
     // Cerrar al pinchar fuera de la foto
     visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
