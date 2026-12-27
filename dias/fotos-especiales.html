@@ -5,29 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Día 23 · Fotos especiales</title>
   <link rel="stylesheet" href="dias.css">
+  <style>
+    .orla { box-sizing: border-box; width: min(94vw, 900px); margin: 24px auto 88px; padding: clamp(12px, 3vw, 36px);
+      background: rgba(248, 240, 226, .8); text-align: center; border: 6px double var(--gold, #C9A76B); }
+    #galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (min-width: 700px) { #galeria { grid-template-columns: repeat(7, 1fr); gap: 14px; } }
+    .orla-foto { width: 100%; min-width: 0; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; cursor: pointer;
+      border: 2px solid var(--gold, #C9A76B); border-radius: 0; background: var(--cream, #F2E9D8); color: var(--burgundy, #762E36); font: inherit; }
+    .orla-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .orla-foto:hover, .orla-foto:focus-visible { outline: 3px solid var(--burgundy, #762E36); outline-offset: 2px; }
+    .visor { border: 0; border-radius: 6px; padding: 16px; max-width: 92vw; text-align: center;
+      background: var(--cream, #F2E9D8); color: var(--dark-red, #4B252A);
+      font-family: 'DM Sans', sans-serif; }
+    .visor::backdrop { background: rgba(10, 20, 15, .85); }
+    .visor img { display: block; max-width: 80vw; max-height: 70vh; margin: 0 auto; }
+    .visor h2 { margin: 12px 0; color: var(--burgundy, #762E36);
+      font: 400 1.8rem 'Cormorant Garamond', serif; }
+    .visor button { font: inherit; padding: 6px 18px; cursor: pointer; }
+  </style>
 </head>
 <body class="day-body day-body--template">
-  <main class="day-frame day-template">
-    <div class="template-content">
-      <header class="template-heading">
-        <p class="template-eyebrow">Día 23 · Adviento 2026</p>
-        <h1>Fotos especiales</h1>
-        <p class="template-intro">Añade las fotos que quieras conservar en esta página.</p>
-      </header>
-      <section class="template-card">
-        <h2>Galería</h2>
-        <p>Reemplaza cada espacio por una foto y añade un pie.</p>
-        <div class="template-photos">
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 1"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 2"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 3"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 4"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 5"></textarea></figure>
-          <figure class="template-photo"><div class="template-photo__placeholder">Añade una foto</div><textarea class="template-photo__caption" aria-label="Pie de foto 6"></textarea></figure>
-        </div>
-      </section>
-    </div>
+  <main class="orla">
+    <header class="template-heading">
+      <p class="template-eyebrow">Día 23 · Adviento 2026</p>
+      <h1>Fotos especiales</h1>
+    </header>
+    <div id="galeria"></div>
   </main>
+
+  <dialog class="visor" id="visor" aria-labelledby="visor-titulo">
+    <img id="visor-img" src="" alt="">
+    <h2 id="visor-titulo"></h2>
+    <form method="dialog"><button>Cerrar</button></form>
+  </dialog>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <script>
+    // Cambia aquí la ruta y el título de cada foto
+    const fotos = Array.from({ length: 21 }, (_, i) => ({
+      src: `fotos/${i + 1}.jpg`,
+      titulo: `Título de la foto ${i + 1}`
+    }));
+
+    const galeria = document.getElementById('galeria');
+    const visor = document.getElementById('visor');
+    const visorImg = document.getElementById('visor-img');
+    const visorTitulo = document.getElementById('visor-titulo');
+
+    fotos.forEach((foto, i) => {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'orla-foto';
+      boton.setAttribute('aria-label', `Ampliar: ${foto.titulo}`);
+
+      const img = document.createElement('img');
+      img.src = foto.src;
+      img.alt = foto.titulo;
+      img.onerror = () => { boton.textContent = i + 1; boton.disabled = true; };
+
+      boton.appendChild(img);
+      boton.onclick = () => {
+        visorImg.src = foto.src;
+        visorImg.alt = foto.titulo;
+        visorTitulo.textContent = foto.titulo;
+        visor.showModal();
+      };
+      galeria.appendChild(boton);
+    });
+
+    // Cerrar al pinchar fuera de la foto
+    visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
+  </script>
 </body>
 </html>
