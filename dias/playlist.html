@@ -4,39 +4,269 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Día 22 · Playlist especial para ti</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,600;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="dias.css">
+
+  <style>
+    /* Colores y letras del calendario (el segundo valor solo se usa si no existen en dias.css) */
+
+    .day-frame.casetes {
+      box-sizing: border-box;
+      width: min(680px, 100% - 20px);
+      max-width: none;
+      height: auto;
+      max-height: none;
+      aspect-ratio: auto;
+      overflow: visible;
+      margin-inline: auto;
+    }
+
+    .casetes .template-content {
+      width: 100%;
+      max-width: none;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .casetes * { box-sizing: border-box; }
+
+    /* PILA DE CASETES */
+    .pila-caja {
+      container-type: inline-size;
+      width: 100%;
+      padding: 6px 0 2px;
+    }
+
+    .pila {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .casete {
+      position: relative;
+      display: block;
+      width: var(--ancho);
+      margin: 0 0 clamp(3px, 1cqw, 6px) var(--desp);
+      padding: clamp(2px, .8cqw, 5px);
+      border-radius: 5px;
+      background: linear-gradient(180deg, #FFFDF8, #CFC4AE);
+      box-shadow: 0 2px 6px rgba(75, 37, 42, .35);
+      color: inherit;
+      text-decoration: none;
+      transition: transform .2s ease;
+    }
+
+    a.casete { cursor: pointer; }
+
+    a.casete:hover,
+    a.casete:focus-visible { transform: translateX(10px); outline: none; }
+
+    a.casete:focus-visible { box-shadow: 0 0 0 2px var(--gold, #C9A76B); }
+
+    .cuerpo {
+      display: flex;
+      align-items: stretch;
+      height: clamp(42px, 11cqw, 76px);
+      overflow: hidden;
+      border-radius: 2px;
+      background: var(--fondo, #4B252A);
+    }
+
+    .extremo { flex: 0 0 var(--ext, 14%); position: relative; }
+
+    .num {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 4.4cqw;
+      font-weight: 700;
+      color: var(--paper, #F8F0E2);
+    }
+
+    .etiqueta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: clamp(3px, 1.2cqw, 7px) 0;
+      padding: 0 3%;
+      background: var(--eti, #F8F0E2);
+      color: var(--texto, #18372E);
+      text-align: center;
+    }
+
+    .titulo,
+    .artista {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .titulo {
+      order: 1;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(15px, 5.2cqw, 32px);
+      font-style: italic;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .artista {
+      order: 2;
+      font-family: "DM Sans", sans-serif;
+      font-size: clamp(7px, 1.6cqw, 10px);
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      opacity: .85;
+    }
+
+    /* Diseños (se repiten en orden), todos con los colores del calendario */
+
+    /* 1. Rayas retro */
+    .d1 { --fondo: #4B252A; --ext: 22%; }
+    .d1 .extremo {
+      background: linear-gradient(180deg, #4B252A 0 9%, #762E36 9% 36%, #C9A76B 36% 63%, #F2E9D8 63% 91%, #4B252A 91%);
+    }
+
+    /* 2. Verde con bloque granate numerado */
+    .d2 { --fondo: #18372E; }
+    .d2 .extremo:first-child { --ext: 6%; background: #F2E9D8; }
+    .d2 .extremo:last-child  { --ext: 16%; background: #762E36; }
+    .d2 .extremo:last-child .num { display: flex; }
+
+    /* 3. Granate con letras grandes */
+    .d3 { --fondo: #762E36; --eti: transparent; --texto: #F8F0E2; }
+    .d3 .extremo { --ext: 4%; }
+    .d3 .titulo { font-size: clamp(15px, 5.6cqw, 34px); font-style: normal; text-transform: uppercase; letter-spacing: .04em; }
+
+    /* 4. Crema con bandas verticales */
+    .d4 { --fondo: #F2E9D8; --eti: #F8F0E2; --ext: 12%; }
+    .d4 .extremo { background: linear-gradient(90deg, #762E36 0 55%, #C9A76B 55% 100%); }
+    .d4 .etiqueta { border-top: 2px solid #4B252A; border-bottom: 2px solid #4B252A; }
+
+    /* 5. Oscuro con etiqueta de líneas doradas */
+    .d5 { --fondo: #4B252A; --ext: 8%; }
+    .d5 .extremo { background: linear-gradient(90deg, transparent 0 40%, #C9A76B 40% 60%, transparent 60%); }
+    .d5 .etiqueta { background: repeating-linear-gradient(180deg, #F8F0E2 0 8px, #C9A76B 8px 10px, #F8F0E2 10px 12px); }
+    .d5 .titulo,
+    .d5 .artista { padding: 0 6px; background: #F8F0E2; }
+
+    /* 6. Verde con artista a la izquierda y título a la derecha */
+    .d6 { --fondo: #18372E; --eti: transparent; --texto: #F8F0E2; --ext: 3%; }
+    .d6 .etiqueta { flex-direction: row; justify-content: space-between; gap: 6px; margin: 0; padding: 0 3%; }
+    .d6 .artista { order: 1; font-family: "Cormorant Garamond", serif; font-size: clamp(11px, 3.4cqw, 20px); letter-spacing: .06em; opacity: 1; }
+    .d6 .titulo  { order: 2; color: #C9A76B; }
+
+    /* 7. Oscuro con etiqueta ancha */
+    .d7 { --fondo: #4B252A; --ext: 5%; }
+    .d7 .extremo:first-child { background: #C9A76B; }
+    .d7 .titulo { font-size: clamp(13px, 4.8cqw, 28px); font-style: normal; text-transform: uppercase; letter-spacing: .04em; }
+
+    /* 8. Granate con rayas doradas */
+    .d8 { --fondo: #762E36; --eti: #762E36; --texto: #F8F0E2; --ext: 16%; }
+    .d8 .extremo { background: repeating-linear-gradient(90deg, #C9A76B 0 4px, transparent 4px 9px); }
+    .d8 .etiqueta { border-top: 2px solid #C9A76B; border-bottom: 2px solid #C9A76B; }
+
+    .aviso-casetes {
+      margin: 12px 0 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 18px;
+      font-style: italic;
+      text-align: center;
+      color: var(--green, #18372E);
+    }
+  </style>
 </head>
 <body class="day-body day-body--template">
-  <main class="day-frame day-template">
+  <main class="day-frame day-template casetes">
     <div class="template-content">
+
       <header class="template-heading">
         <p class="template-eyebrow">Día 22 · Adviento 2026</p>
         <h1>Playlist especial para ti</h1>
-        <p class="template-intro">Añade canciones y enlaces para crear la playlist.</p>
+        <p class="template-intro">Canciones dedicadas a ti. Cada casete es una canción.</p>
       </header>
-      <div class="template-sections">
-        <section class="template-card">
-          <h2>Canciones</h2>
-          <p>Escribe el título, artista o enlace de cada canción.</p>
-          <ol class="template-list">
-            <li><textarea class="template-input" aria-label="Canción 1"></textarea></li>
-            <li><textarea class="template-input" aria-label="Canción 2"></textarea></li>
-            <li><textarea class="template-input" aria-label="Canción 3"></textarea></li>
-            <li><textarea class="template-input" aria-label="Canción 4"></textarea></li>
-            <li><textarea class="template-input" aria-label="Canción 5"></textarea></li>
-            <li><textarea class="template-input" aria-label="Canción 6"></textarea></li>
-            <li><textarea class="template-input" aria-label="Canción 7"></textarea></li>
-            <li><textarea class="template-input" aria-label="Canción 8"></textarea></li>
-          </ol>
-        </section>
-        <section class="template-card">
-          <h2>Notas</h2>
-          <p>Añade aquí cualquier detalle que quieras compartir.</p>
-          <textarea class="template-input" aria-label="Notas de la playlist"></textarea>
-        </section>
-      </div>
+
+      <section class="template-card">
+        <div class="pila-caja">
+          <div class="pila" id="pila"></div>
+        </div>
+        <p class="aviso-casetes" id="aviso" hidden>Toca un casete para escuchar la canción.</p>
+      </section>
+
     </div>
   </main>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
+
+  <script>
+    /* TUS CANCIONES: cambia el título, el artista y pega el enlace (Spotify, YouTube...).
+       Si dejas el enlace vacío, el casete se ve pero no se puede pulsar.
+       Puedes borrar líneas o añadir más. */
+    const CASETES = [
+      { titulo: "Clara", artista: "Juanito Gracia", enlace: "https://open.spotify.com/intl-es/track/47p4eN80JQNrel0AIDjTPl?si=21b31d2851774fbc" },
+      { titulo: "10/10", artista: "Universe", enlace: "https://open.spotify.com/intl-es/track/1fyTYUp98FOdBKPDnFlANs?si=ba6e911afbf94ac0" },
+      { titulo: "Quedate conmigo", artista: "Pole. y Pilar Moxó", enlace: "https://open.spotify.com/intl-es/track/5tzOL69W6lCp4gAomIXMnJ?si=415d4250557a44c9" },
+      { titulo: "Patadas de ahogado", artista: "LATIN MAFIA", enlace: "https://open.spotify.com/intl-es/track/4WefXOf8I4gMjdj2kBJgkl?si=325315d460c34040" },
+      { titulo: "Por ti", artista: "3AM", enlace: "https://open.spotify.com/intl-es/track/3lnaMCNOqHZHzUYdHP6TxA?si=db1a7307bcf645c6" },
+      { titulo: "Polos opuestos", artista: "Castro280026", enlace: "https://open.spotify.com/intl-es/track/4NATwtjEqyoqt9fyzzLSE2?si=3ec5c551b78c4313" },
+      { titulo: "M.A.I.", artista: "Milo j", enlace: "https://open.spotify.com/intl-es/track/35ttE4t8lQZA2vuCYDg4G7?si=8980c9a20dfb4d74" },
+      { titulo: "Coming up roses", artista: "Harry styles", enlace: "https://open.spotify.com/intl-es/track/0QPdjsMOUhwouq1NS3HwfQ?si=7b3ddd41058d4f54" }
+    ];
+
+    /* A partir de aquí no hace falta tocar nada */
+
+    const anchos = [90, 88, 82, 90, 86, 88, 90, 84];     // ancho de cada casete (%)
+    const desplazamientos = [2, 10, 0, 8, 12, 6, 0, 16]; // lo que se desplaza a la derecha (%)
+
+    const pila = document.getElementById("pila");
+
+    function crear(tipo, clase, texto) {
+      const elemento = document.createElement(tipo);
+      if (clase) elemento.className = clase;
+      if (texto !== undefined) elemento.textContent = texto;
+      return elemento;
+    }
+
+    CASETES.forEach((cancion, i) => {
+      const casete = crear(cancion.enlace ? "a" : "div", "casete d" + (i % 8 + 1));
+      casete.style.setProperty("--ancho", anchos[i % 8] + "%");
+      casete.style.setProperty("--desp", desplazamientos[i % 8] + "%");
+
+      if (cancion.enlace) {
+        casete.href = cancion.enlace;
+        casete.target = "_blank";
+        casete.rel = "noopener";
+        casete.setAttribute("aria-label", `Escuchar ${cancion.titulo} de ${cancion.artista}`);
+      }
+
+      const cuerpo = crear("span", "cuerpo");
+      const izquierda = crear("span", "extremo");
+      const derecha = crear("span", "extremo");
+      derecha.appendChild(crear("span", "num", String(i + 1).padStart(2, "0")));
+
+      const etiqueta = crear("span", "etiqueta");
+      etiqueta.append(crear("span", "titulo", cancion.titulo), crear("span", "artista", cancion.artista));
+
+      cuerpo.append(izquierda, etiqueta, derecha);
+      casete.appendChild(cuerpo);
+      pila.appendChild(casete);
+    });
+
+    if (CASETES.some(c => c.enlace)) document.getElementById("aviso").hidden = false;
+  </script>
 </body>
 </html>
