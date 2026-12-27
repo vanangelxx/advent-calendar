@@ -193,46 +193,11 @@
       color: var(--dark-red);
     }
 
-    /* Fila de filtros y botones */
+    /* Fila de botones */
     .player-bar {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px 18px;
-      margin-top: 22px;
-    }
-
-    .player-bar.sin-chips {
       justify-content: center;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .chip {
-      padding: 8px 18px;
-      border: none;
-      border-radius: 999px;
-      background: rgba(201, 167, 107, 0.3);
-      color: var(--dark-red);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background .2s ease, color .2s ease;
-    }
-
-    .chip:hover {
-      background: rgba(201, 167, 107, 0.5);
-    }
-
-    .chip.active {
-      background: var(--burgundy);
-      color: var(--cream);
+      margin-top: 22px;
     }
 
     .controls {
@@ -344,10 +309,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .record[hidden] {
-      display: none;
-    }
-
     /* La foto ocupa 2/3 del ancho y el disco asoma por detrás */
     .record-art {
       position: relative;
@@ -419,8 +380,9 @@
     .record-name,
     .record-song {
       display: block;
-      width: 66.67%;
+      width: 100%;
       min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .record-name {
@@ -439,12 +401,6 @@
       font-size: 1.05rem;
       line-height: 1.2;
       color: var(--green);
-    }
-
-    .record-name,
-    .record-song {
-      width: 100%;
-      overflow-wrap: anywhere;
     }
 
     /* ============ PANTALLAS ============ */
@@ -466,14 +422,6 @@
     @media (max-width: 640px) {
       .player-top {
         grid-template-columns: 1fr;
-      }
-
-      .player-bar {
-        justify-content: center;
-      }
-
-      .chips {
-        justify-content: center;
       }
     }
 
@@ -537,9 +485,7 @@
 
         </div>
 
-        <div class="player-bar" id="bar">
-          <div class="chips" id="chips"></div>
-
+        <div class="player-bar">
           <div class="controls">
             <button class="ctrl" id="btn-shuffle" type="button" aria-label="Disco aleatorio">
               <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
@@ -572,33 +518,35 @@
        TUS DATOS: cambia los textos de cada disco
        - artista:  el nombre (primera línea)
        - cancion:  la canción favorita (segunda línea)
-       - grupo:    para los botones de filtro (bórralo en todos si no los quieres)
        - enlace:   (opcional) enlace a la canción en Spotify, YouTube...
        - foto / disco: (opcional) otra ruta de imagen distinta a la de por defecto
+
+       Puedes borrar líneas para tener menos discos (por ejemplo 10) o añadir más:
+       la cuadrícula se adapta sola.
        ============================================================ */
 
     const SUBTITULO = "Con mis canciones favoritas";
 
     const DISCOS = [
-      { artista: "Artista 1",  cancion: "Canción 1",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 2",  cancion: "Canción 2",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 3",  cancion: "Canción 3",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 4",  cancion: "Canción 4",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 5",  cancion: "Canción 5",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 6",  cancion: "Canción 6",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 7",  cancion: "Canción 7",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 8",  cancion: "Canción 8",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 9",  cancion: "Canción 9",  grupo: "Cantantes", enlace: "" },
-      { artista: "Artista 10", cancion: "Canción 10", grupo: "Cantantes", enlace: "" },
-      { artista: "Grupo 11",   cancion: "Canción 11", grupo: "Grupos",    enlace: "" },
-      { artista: "Grupo 12",   cancion: "Canción 12", grupo: "Grupos",    enlace: "" },
-      { artista: "Grupo 13",   cancion: "Canción 13", grupo: "Grupos",    enlace: "" },
-      { artista: "Grupo 14",   cancion: "Canción 14", grupo: "Grupos",    enlace: "" },
-      { artista: "Grupo 15",   cancion: "Canción 15", grupo: "Grupos",    enlace: "" }
+      { artista: "Eladio Carrion",  cancion: "100 Conmigo",  enlace: "https://open.spotify.com/intl-es/track/4sMLOi2r2M2gJeO4qeZB7A?si=16724b32b6464f28" },
+      { artista: "Emporio, MOL (Moldry) y Willi.Ch",  cancion: "Un día más",  enlace: "https://open.spotify.com/intl-es/track/7teoXaougfyr2vIrRNgns7?si=7cb40a9f9cd344fb" },
+      { artista: "Delaossa",  cancion: "Lejos",  enlace: "https://open.spotify.com/intl-es/track/35hYk23wFUOsHoQfljbz80?si=b40f7ca5f3a04cdb" },
+      { artista: "Eladio Carrion",  cancion: "Especial",  enlace: "https://open.spotify.com/intl-es/track/5sY7UZw6t8CYJNXp1K2y49?si=b7d1ab2b15004775" },
+      { artista: "Cruzzi",  cancion: "Balaperdida",  enlace: "https://open.spotify.com/intl-es/track/1sBTQCKkwXX8NPQE8qSqcP?si=e06c50c8f70c4b2b" },
+      { artista: "Quevedo",  cancion: "Piel de cordero",  enlace: "https://open.spotify.com/intl-es/track/04d4GpLedinwpfctvgOIhY?si=48f50aff12aa4495" },
+      { artista: "Pop smoke",  cancion: "What you know about love",  enlace: "https://open.spotify.com/intl-es/track/4xVmPboqdKG78mkqZ0sn1m?si=d9ecc04e9b864d97" },
+      { artista: "Cruzzi",  cancion: "Ojitos aguaos",  enlace: "https://open.spotify.com/intl-es/track/41N4CPnTx5JsTpupiZjKWH?si=8cada8b96e6c4c48" },
+      { artista: "Nicki Nicole",  cancion: "Toa la vida",  enlace: "https://open.spotify.com/intl-es/track/6C1LZVwMRRsUdGOe7t7PSD?si=15ed33857a464a95" },
+      { artista: "Arcangel", cancion: "BFF", enlace: "https://open.spotify.com/intl-es/track/02hz9U9L9TmnTLm4iFP7ub?si=7c1a566036de4aa8" },
+      { artista: "7loseey", cancion: "200LLAMADAS", enlace: "https://open.spotify.com/intl-es/track/2KHvlqcrilKTwRTrTTLmbW?si=fd766d6060ea4b37" },
+      { artista: "Cruzzi", cancion: "Malaikah", enlace: "https://open.spotify.com/intl-es/track/2ILVmZozUjjaNrX0v3dC6D?si=b0358a99e86a4cc7" },
+      { artista: "JAY-Z", cancion: "03' Bonnie & Clyde", enlace: "https://open.spotify.com/intl-es/track/5ljCWsDlSyJ41kwqym2ORw?si=270bbf98dc894717" },
+      { artista: "Lucho", cancion: "Contigo", enlace: "https://open.spotify.com/intl-es/track/4YfiXtaSvZsRKwHwdI0qcL?si=66d1faa1b8d64811" },
+      { artista: "Finn Askew", cancion: "Music all over her body", enlace: "https://open.spotify.com/intl-es/track/6oR9Lb8TWwZ60ybem3SHF8?si=ad216337444d4030" }
     ];
 
     /* Carpeta de las imágenes. Por defecto:
-       foto del disco n:    cantante-n.jpg
+       foto del disco n:     cantante-n.jpg
        etiqueta del disco n: cantante-n-disco.jpg  (la carátula, en el centro del vinilo) */
     const BASE = "../imagenes/";
 
@@ -615,8 +563,6 @@
     const knob = document.getElementById("knob");
     const posNow = document.getElementById("pos-now");
     const posTotal = document.getElementById("pos-total");
-    const chipsBox = document.getElementById("chips");
-    const bar = document.getElementById("bar");
     const playBtn = document.getElementById("btn-play");
     const iconPlay = document.getElementById("icon-play");
     const iconPause = document.getElementById("icon-pause");
@@ -625,7 +571,6 @@
     const nodes = [];
     let current = null;     // disco seleccionado (posición en DISCOS)
     let playing = false;    // el disco gira
-    let filtro = "Todos";
 
     function el(tag, className, text) {
       const node = document.createElement(tag);
@@ -670,17 +615,9 @@
       nodes.push(btn);
     });
 
-    /* Discos que se ven según el filtro */
-    function visible() {
-      return DISCOS.map((d, i) => i).filter(i => filtro === "Todos" || DISCOS[i].grupo === filtro);
-    }
-
     function render() {
-      const vis = visible();
-
       nodes.forEach((node, i) => {
         const isCurrent = i === current;
-        node.hidden = !vis.includes(i);
         node.classList.toggle("is-current", isCurrent);
         node.classList.toggle("is-playing", isCurrent && playing);
         node.setAttribute("aria-pressed", String(isCurrent));
@@ -691,8 +628,8 @@
       iconPlay.classList.toggle("is-hidden", playing);
       iconPause.classList.toggle("is-hidden", !playing);
 
-      const total = vis.length;
-      const pos = current === null ? 0 : vis.indexOf(current) + 1;
+      const total = DISCOS.length;
+      const pos = current === null ? 0 : current + 1;
       const percent = total ? (pos / total) * 100 : 0;
 
       fill.style.width = percent + "%";
@@ -731,11 +668,10 @@
     }
 
     function move(step) {
-      const vis = visible();
-      if (!vis.length) return;
-      let pos = current === null ? (step > 0 ? -1 : 0) : vis.indexOf(current);
-      pos = (pos + step + vis.length) % vis.length;
-      current = vis[pos];
+      const total = DISCOS.length;
+      if (!total) return;
+      let pos = current === null ? (step > 0 ? -1 : 0) : current;
+      current = (pos + step + total) % total;
       playing = true;
       render();
     }
@@ -744,9 +680,9 @@
     document.getElementById("btn-prev").addEventListener("click", () => move(-1));
 
     document.getElementById("btn-shuffle").addEventListener("click", () => {
-      const vis = visible().filter(i => i !== current);
-      if (!vis.length) return;
-      current = vis[Math.floor(Math.random() * vis.length)];
+      const others = DISCOS.map((d, i) => i).filter(i => i !== current);
+      if (!others.length) return;
+      current = others[Math.floor(Math.random() * others.length)];
       playing = true;
       render();
     });
@@ -767,11 +703,11 @@
 
     /* Barra: pulsar en ella elige un disco; también funciona con las flechas */
     progress.addEventListener("click", event => {
-      const vis = visible();
-      if (!vis.length) return;
+      const total = DISCOS.length;
+      if (!total) return;
       const rect = track.getBoundingClientRect();
       const ratio = Math.min(0.999, Math.max(0, (event.clientX - rect.left) / rect.width));
-      current = vis[Math.floor(ratio * vis.length)];
+      current = Math.floor(ratio * total);
       playing = true;
       render();
     });
@@ -780,29 +716,6 @@
       if (event.key === "ArrowRight" || event.key === "ArrowUp") { event.preventDefault(); move(1); }
       if (event.key === "ArrowLeft" || event.key === "ArrowDown") { event.preventDefault(); move(-1); }
     });
-
-    /* Botones de filtro: se crean solos con los grupos que pongas */
-    const grupos = [...new Set(DISCOS.map(d => d.grupo).filter(Boolean))];
-
-    if (grupos.length > 1) {
-      ["Todos", ...grupos].forEach(nombre => {
-        const chip = el("button", "chip" + (nombre === "Todos" ? " active" : ""), nombre);
-        chip.type = "button";
-        chip.addEventListener("click", () => {
-          filtro = nombre;
-          chipsBox.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
-          if (current !== null && !visible().includes(current)) {
-            current = null;
-            playing = false;
-          }
-          render();
-        });
-        chipsBox.appendChild(chip);
-      });
-    } else {
-      chipsBox.classList.add("is-hidden");
-      bar.classList.add("sin-chips");
-    }
 
     render();
   </script>
