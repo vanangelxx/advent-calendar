@@ -12,63 +12,158 @@
   <link rel="stylesheet" href="dias.css">
 
   <style>
-    /* Colores y letras del calendario (el segundo valor solo se usa si no existen en dias.css) */
+    /* ÁRBOL */
 
     .arbol-caja {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       margin: 0 auto;
+      border: 1px solid var(--gold, #C9A76B);
+      background: #f8f0dc;
+      line-height: 0;
     }
 
-    /* Sin recuadro: el árbol se corta por el borde de abajo del dibujo */
     .lienzo {
       display: block;
       width: 100%;
       height: auto;
-      overflow: hidden;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .bola { cursor: pointer; outline: none; }
-
-    .bola .golpe { fill: transparent; }
-
-    .bola .cuerpo {
-      stroke: rgba(0, 0, 0, .25);
-      stroke-width: 1.5;
+    .aviso-arbol {
+      font-family: "DM Sans", sans-serif;
+      font-size: 14px;
+      fill: #98736B;
+      text-anchor: middle;
     }
 
-    .bola.abierta .cuerpo {
-      stroke: #fff;
+    /* LAZOS PULSABLES */
+
+    .lazo {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lazo .golpe {
+      fill: transparent;
+    }
+
+    .lazo .halo {
+      fill: rgba(255, 255, 255, .25);
+      stroke: var(--gold, #C9A76B);
+      stroke-width: 2.5;
+      stroke-dasharray: 3 5;
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+
+    .lazo:hover .halo,
+    .lazo:focus-visible .halo,
+    .lazo.abierto .halo {
+      opacity: 1;
+    }
+
+    .lazo:focus-visible .halo {
+      stroke: var(--burgundy, #762E36);
+      stroke-dasharray: none;
       stroke-width: 3;
     }
 
-    .bola:focus-visible .cuerpo { stroke: var(--burgundy, #762E36); stroke-width: 4; }
+    /* Puntito dorado que avisa de qué lazos se pueden pulsar */
+    .lazo .pista {
+      fill: #ffd66b;
+      stroke: #fff;
+      stroke-width: 1;
+    }
 
-    .bola:hover { filter: brightness(1.08); }
+    .lazo .onda {
+      fill: none;
+      stroke: #ffd66b;
+      stroke-width: 2;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: onda 2s ease-out infinite;
+    }
 
-    .bola.balanceo {
-      animation: balanceo 1.3s ease-out;
+    .lazo.abierto .pista,
+    .lazo.abierto .onda {
+      display: none;
+    }
+
+    @keyframes onda {
+      0%   { transform: scale(1);   opacity: .9; }
+      100% { transform: scale(4.5); opacity: 0; }
+    }
+
+    .lazo.balanceo {
+      animation: balanceo 1s ease-out;
     }
 
     @keyframes balanceo {
       0%   { transform: rotate(0); }
-      15%  { transform: rotate(9deg); }
-      35%  { transform: rotate(-7deg); }
-      55%  { transform: rotate(4deg); }
+      15%  { transform: rotate(11deg); }
+      35%  { transform: rotate(-9deg); }
+      55%  { transform: rotate(5deg); }
       75%  { transform: rotate(-2deg); }
       100% { transform: rotate(0); }
     }
 
-    .deseo {
-      min-height: 7.5em;
-      margin: 18px 0 0;
+    .contador {
+      margin: 14px 0 0;
       text-align: center;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--burgundy, #762E36);
     }
 
-    .deseo .etiqueta {
+    /* VENTANA CON EL DESEO */
+
+    .deseo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(24, 55, 46, .5);
+    }
+
+    .deseo-modal.active {
+      display: flex;
+    }
+
+    .deseo-card {
+      position: relative;
+      width: min(100%, 440px);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 34px 28px;
+      background: var(--paper, #F8F0E2);
+      border: 1px solid var(--gold, #C9A76B);
+      text-align: center;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, .25);
+      animation: aparece .35s ease;
+    }
+
+    @keyframes aparece {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .deseo-card .ornamento {
+      margin: 0 0 8px;
+      color: var(--gold, #C9A76B);
+      letter-spacing: 6px;
+      font-size: 14px;
+    }
+
+    .deseo-card .etiqueta {
       display: block;
-      margin: 0 0 6px;
+      margin: 0 0 10px;
       font-family: "DM Sans", sans-serif;
       font-size: 11px;
       font-weight: 600;
@@ -77,7 +172,7 @@
       color: var(--burgundy, #762E36);
     }
 
-    .deseo .texto {
+    .deseo-card .texto {
       display: block;
       margin: 0;
       font-family: "Cormorant Garamond", serif;
@@ -88,21 +183,23 @@
       color: var(--green, #18372E);
     }
 
-    .deseo .vacio {
-      font-size: 20px;
-      font-weight: 500;
-      opacity: .8;
-    }
-
-    .deseo.nuevo { animation: aparece .45s ease; }
-
-    @keyframes aparece {
-      from { opacity: 0; transform: translateY(8px); }
-      to   { opacity: 1; transform: translateY(0); }
+    .deseo-cerrar {
+      position: absolute;
+      top: 6px;
+      right: 12px;
+      border: none;
+      background: none;
+      font-size: 28px;
+      color: var(--burgundy, #762E36);
+      cursor: pointer;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bola.balanceo, .deseo.nuevo { animation: none; }
+      .lazo.balanceo,
+      .lazo .onda,
+      .deseo-card {
+        animation: none;
+      }
     }
   </style>
 </head>
@@ -113,27 +210,39 @@
       <header class="template-heading">
         <p class="template-eyebrow">Día 17 · Adviento 2026</p>
         <h1>Mis deseos para ti</h1>
-        <p class="template-intro">Toca cada bola del árbol para leer un deseo.</p>
+        <p class="template-intro">Toca los lazos del árbol que brillan para leer un deseo.</p>
       </header>
 
       <div class="arbol-zona">
         <div class="arbol-caja">
-          <svg class="lienzo" id="lienzo" viewBox="0 0 400 440" role="group"
-               aria-label="Árbol de Navidad con cinco bolas, cada una con un deseo"></svg>
-
-          <div class="deseo" id="deseo" aria-live="polite">
-            <span class="texto vacio">Elige una bola…</span>
-          </div>
+          <svg class="lienzo" id="lienzo" viewBox="0 0 600 750" role="group"
+               aria-label="Árbol de Navidad con lazos rojos; los lazos que brillan se pueden pulsar para leer un deseo">
+            <!-- Si falta el árbol se ve este aviso -->
+            <text class="aviso-arbol" x="300" y="370">Falta el árbol:</text>
+            <text class="aviso-arbol" x="300" y="392">sube arbol_navidad_lazos.svg a la carpeta imagenes</text>
+            <image id="arbol-img" x="0" y="0" width="600" height="750" href="../imagenes/arbol_navidad_lazos.svg"></image>
+          </svg>
         </div>
+        <p class="contador" id="contador"></p>
       </div>
 
     </div>
   </main>
 
+  <!-- VENTANA -->
+  <div class="deseo-modal" id="deseo-modal" role="dialog" aria-modal="true" aria-labelledby="deseo-etiqueta">
+    <div class="deseo-card">
+      <button class="deseo-cerrar" id="deseo-cerrar" type="button" aria-label="Cerrar">×</button>
+      <p class="ornamento">✦ ♡ ✦</p>
+      <span class="etiqueta" id="deseo-etiqueta"></span>
+      <span class="texto" id="deseo-texto"></span>
+    </div>
+  </div>
+
   <a href="../index.html" class="back-link">← Volver al calendario</a>
 
   <script>
-    /* TUS 5 DESEOS: cambia los textos por los tuyos (son uno por cada bola, de arriba abajo) */
+    /* TUS DESEOS: uno por cada lazo que brilla, de arriba abajo (puedes poner hasta 8) */
     const DESEOS = [
       "Que sigamos creciendo juntos, cada día un poquito más.",
       "Que no nos falten viajes, risas ni planes improvisados.",
@@ -142,23 +251,54 @@
       "Que el año que viene me siga ilusionando contigo igual que hoy."
     ];
 
-    /* Colores de las bolas */
-    const COLORES = ["#762E36", "#C9A76B", "#F2E9D8", "#A33B45", "#E8D3A2"];
+    /* QUÉ LAZOS SE PUEDEN PULSAR
+       El árbol tiene 8 lazos, numerados de arriba abajo del 0 al 7:
+       0 arriba del todo · 1 y 2 a la altura de la primera guirnalda · 3 y 4 en el centro
+       5 en el centro, más abajo · 6 abajo a la derecha · 7 abajo a la izquierda.
+       Pon aquí los números de los que quieras activar (tantos como deseos). */
+    const LAZOS_ACTIVOS = [0, 2, 3, 5, 6];
 
     /* A partir de aquí no hace falta tocar nada */
 
-    /* Posición de cada bola: [x, y, radio] */
-    const BOLAS = [
-      [172, 190, 19],
-      [232, 238, 19],
-      [150, 296, 21],
-      [252, 336, 21],
-      [196, 404, 23]
+    /* Posición de cada lazo en el dibujo: [x, y, giro, escala] (son los mismos del SVG) */
+    const LAZOS = [
+      [300, 162,   0, 0.75],
+      [264, 224, -10, 0.80],
+      [337, 330,   8, 0.90],
+      [227, 412,  -8, 0.95],
+      [363, 415,  10, 0.85],
+      [303, 522,   0, 1.00],
+      [413, 568,  12, 0.95],
+      [140, 588, -12, 0.90]
     ];
+
+    /* Dibujo del lazo (igual que en el SVG, para que quede justo encima) */
+    const FORMA_LAZO =
+      '<path d="M-3 2C-8 12-10 20-17 28l7-2 3 7C-3 24 0 14 2 3Z"/>' +
+      '<path d="M3 2C7 13 11 19 18 26l-8 0-2 7C3 23 0 13-2 3Z"/>' +
+      '<path d="M0 0C-10-16-30-15-27-2S-9 8 0 0Z"/>' +
+      '<path d="M0 0C10-16 30-15 27-2S9 8 0 0Z"/>' +
+      '<path d="M-6-2q-10-8-17-4M6-2q10-8 17-4" fill="none"/>' +
+      '<rect x="-6" y="-6" width="12" height="11" rx="4"/>';
 
     const NS = "http://www.w3.org/2000/svg";
     const lienzo = document.getElementById("lienzo");
-    const panel = document.getElementById("deseo");
+    const modal = document.getElementById("deseo-modal");
+    const etiqueta = document.getElementById("deseo-etiqueta");
+    const texto = document.getElementById("deseo-texto");
+    const cerrar = document.getElementById("deseo-cerrar");
+    const contador = document.getElementById("contador");
+
+    /* Lazos que se activan: los elegidos y, si hay más deseos que lazos elegidos, se suman los que falten */
+    const maximo = Math.min(DESEOS.length, LAZOS.length);
+    let activos = [...new Set(LAZOS_ACTIVOS)].filter(n => n >= 0 && n < LAZOS.length).slice(0, maximo);
+    for (let n = 0; activos.length < maximo && n < LAZOS.length; n++) {
+      if (!activos.includes(n)) activos.push(n);
+    }
+    activos.sort((a, b) => a - b);
+
+    const leidos = new Set();
+    let ultimo = null;
 
     function nodo(tipo, atributos, padre) {
       const elemento = document.createElementNS(NS, tipo);
@@ -167,90 +307,81 @@
       return elemento;
     }
 
-    /* Un piso del árbol: triángulo con el borde de abajo ondulado.
-       Los de abajo son más grandes y se salen del recuadro, por eso se ve el árbol cortado. */
-    function piso(cimaY, baseY, mitad, color) {
-      const ondas = 6;
-      const ancho = (mitad * 2) / ondas;
-      let d = `M200 ${cimaY} L${200 + mitad} ${baseY}`;
-      for (let i = 0; i < ondas; i++) {
-        const x = 200 + mitad - ancho * (i + 1);
-        d += ` Q${x + ancho / 2} ${baseY + 16} ${x} ${baseY}`;
+    function actualizarContador() {
+      if (leidos.size === 0) {
+        contador.textContent = "Deseos para leer: " + activos.length;
+      } else if (leidos.size < activos.length) {
+        contador.textContent = leidos.size + " de " + activos.length + " deseos leídos";
+      } else {
+        contador.textContent = "Has leído los " + activos.length + " deseos ♡";
       }
-      d += " Z";
-      nodo("path", { d, fill: color, stroke: "#10261F", "stroke-width": 2, "stroke-linejoin": "round" }, lienzo);
     }
 
-    /* Árbol: de abajo hacia arriba para que cada piso tape el principio del siguiente */
-    piso(225, 470, 185, "#18372E");
-    piso(160, 345, 140, "#1E4536");
-    piso(105, 250, 105, "#23503F");
-    piso(58, 165, 70, "#2A5E4A");
-
-    /* Guirnaldas doradas */
-    [
-      "M150 135 Q200 158 250 135",
-      "M128 205 Q200 237 272 205",
-      "M94 300 Q200 337 306 300",
-      "M68 400 Q200 442 332 400"
-    ].forEach(d => nodo("path", {
-      d, fill: "none", stroke: "#C9A76B", "stroke-width": 3,
-      "stroke-linecap": "round", "stroke-dasharray": "1 8"
-    }, lienzo));
-
-    /* Estrella de la punta */
-    const puntosEstrella = [];
-    for (let i = 0; i < 10; i++) {
-      const radio = i % 2 === 0 ? 24 : 10;
-      const angulo = -Math.PI / 2 + i * Math.PI / 5;
-      puntosEstrella.push((200 + radio * Math.cos(angulo)).toFixed(1) + "," + (40 + radio * Math.sin(angulo)).toFixed(1));
+    function abrirDeseo(posicion, grupo) {
+      leidos.add(posicion);
+      grupo.classList.add("abierto");
+      etiqueta.textContent = "Deseo " + (posicion + 1);
+      texto.textContent = DESEOS[posicion] || "";
+      ultimo = grupo;
+      modal.classList.add("active");
+      cerrar.focus();
+      actualizarContador();
     }
-    nodo("polygon", {
-      points: puntosEstrella.join(" "), fill: "#C9A76B", stroke: "#A8864A",
-      "stroke-width": 2, "stroke-linejoin": "round"
-    }, lienzo);
 
-    /* Las bolas */
-    const bolas = BOLAS.map(([x, y, r], i) => {
+    function cerrarDeseo() {
+      modal.classList.remove("active");
+      if (ultimo) ultimo.focus();
+    }
+
+    /* Los lazos, uno encima de cada lazo dibujado */
+    activos.forEach((indice, posicion) => {
+      const [x, y, giro, escala] = LAZOS[indice];
+
       const grupo = nodo("g", {
-        class: "bola", tabindex: 0, role: "button",
-        "aria-label": `Bola ${i + 1}: leer deseo`
+        class: "lazo", tabindex: 0, role: "button",
+        "aria-label": "Lazo " + (posicion + 1) + ": leer deseo"
       }, lienzo);
-      grupo.style.transformOrigin = `${x}px ${y - 34}px`;
+      grupo.style.transformOrigin = x + "px " + y + "px";
 
-      nodo("line", { x1: x, y1: y - 34, x2: x, y2: y - r, stroke: "#C9A76B", "stroke-width": 1.8 }, grupo);
-      nodo("rect", { x: x - 5, y: y - r - 7, width: 10, height: 8, rx: 2, fill: "#C9A76B", stroke: "#A8864A" }, grupo);
-      nodo("circle", { class: "cuerpo", cx: x, cy: y, r, fill: COLORES[i % COLORES.length] }, grupo);
-      nodo("ellipse", { cx: x - r * .35, cy: y - r * .4, rx: r * .28, ry: r * .18, fill: "#fff", opacity: .45,
-                        transform: `rotate(-35 ${x - r * .35} ${y - r * .4})` }, grupo);
-      nodo("circle", { class: "golpe", cx: x, cy: y - 6, r: r + 14 }, grupo);
+      const cuerpo = nodo("g", {
+        transform: "translate(" + x + " " + y + ") rotate(" + giro + ") scale(" + escala + ")"
+      }, grupo);
+
+      nodo("circle", { class: "halo", cx: 0, cy: 8, r: 40 }, cuerpo);
+
+      const dibujo = nodo("g", {
+        fill: "#c8362f", stroke: "#7d1f1c", "stroke-width": 1.3, "stroke-linejoin": "round"
+      }, cuerpo);
+      dibujo.innerHTML = FORMA_LAZO;
+
+      nodo("circle", { class: "onda", cx: 0, cy: 0, r: 3.5 }, cuerpo);
+      nodo("circle", { class: "pista", cx: 0, cy: 0, r: 3.5 }, cuerpo);
+      nodo("circle", { class: "golpe", cx: 0, cy: 8, r: 48 }, cuerpo);
 
       const abrir = () => {
-        bolas.forEach(b => b.classList.remove("balanceo"));
+        grupo.classList.remove("balanceo");
         void grupo.getBoundingClientRect();
-        grupo.classList.add("balanceo", "abierta");
-        mostrar(i);
+        grupo.classList.add("balanceo");
+        abrirDeseo(posicion, grupo);
       };
+
       grupo.addEventListener("click", abrir);
       grupo.addEventListener("keydown", evento => {
         if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); abrir(); }
       });
-      return grupo;
     });
 
-    function mostrar(i) {
-      panel.replaceChildren();
-      const etiqueta = document.createElement("span");
-      etiqueta.className = "etiqueta";
-      etiqueta.textContent = `Deseo ${i + 1}`;
-      const texto = document.createElement("span");
-      texto.className = "texto";
-      texto.textContent = DESEOS[i] || "";
-      panel.append(etiqueta, texto);
-      panel.classList.remove("nuevo");
-      void panel.offsetWidth;
-      panel.classList.add("nuevo");
-    }
+    cerrar.addEventListener("click", cerrarDeseo);
+
+    modal.addEventListener("click", evento => {
+      if (evento.target === modal) cerrarDeseo();
+    });
+
+    document.addEventListener("keydown", evento => {
+      if (evento.key === "Escape" && modal.classList.contains("active")) cerrarDeseo();
+    });
+
+    actualizarContador();
   </script>
 </body>
 </html>
